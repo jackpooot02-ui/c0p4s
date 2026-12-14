@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-BR">
 <!-- C0P4S | Desktop — código organizado, sem alterações funcionais intencionais -->
+<link rel="icon" type="image/png" href="./favicon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>C0P4S // Desktop</title>
-<link rel="icon" type="image/png" href="./favicon.png">
 <style>
 /* Estilos do desktop e aplicativos */
 @import url('https://fonts.googleapis.com/css2?family=Silkscreen&family=Share+Tech+Mono&display=swap');
@@ -1386,6 +1386,10 @@ html.motion-off *,html.motion-off *::before,html.motion-off *::after{animation:n
 .status84 .logrow84{border-top:1px solid #48202d;padding:8px 0;overflow-wrap:anywhere;font-size:.85em}.status84 .logrow84 small,.status84 .logrow84 b{display:block}
 
 .status84 .protocol91{border-top:1px solid #67303d;padding:8px;color:#ff9f32;font-size:.8em;overflow-wrap:anywhere}.status84 .protocol91[hidden]{display:none}
+
+#notices101{position:absolute;top:12px;right:12px;width:min(330px,calc(100% - 24px));z-index:95000;display:grid;gap:8px;pointer-events:none}
+.notice101{pointer-events:auto;background:#100709;border:1px solid #e5b16b;box-shadow:0 0 12px #d43b5433;padding:12px;color:#e5b16b;font-size:13px;cursor:pointer;animation:noticeIn101 .32s steps(8,end)}
+.notice101 header,.notice101 footer,.notice101 .emotion101{display:flex;align-items:center;justify-content:space-between;gap:8px}.notice101 header{color:#ff9f32;border-bottom:1px solid #67303d;padding-bottom:6px}.notice101 button{background:none;border:0;color:#b17b89;cursor:pointer;font:inherit}.notice101 p{margin:9px 0;color:#ffda99}.notice101 small{color:#b17b89}.notice101 .emotion101{color:#d43b54;margin-top:10px}.notice101 .meter101{display:flex;gap:3px;margin:6px 0 10px}.notice101 .meter101 i{flex:1;height:6px;background:#d43b54}.notice101 footer{border-top:1px solid #67303d;padding-top:7px}.notice101.out101{animation:noticeOut101 .25s steps(6,end) forwards}@keyframes noticeIn101{from{transform:translateX(110%) scaleY(.15);opacity:0}to{transform:none;opacity:1}}@keyframes noticeOut101{to{transform:translateX(110%) scaleY(.15);opacity:0}}
 </style>
 <!-- Estrutura visual do desktop -->
 <main id="desk"><svg class="coin" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div id="icons"></div></main><div id="menu" hidden></div><footer><button id="start">♡ C0P4S</button><div id="tasks"></div><span id="clock"></span></footer><div id="crt"></div><div id="grain"></div><div id="dim"></div><div id="boot"><div id="beam"></div></div>
@@ -1410,6 +1414,7 @@ function animateWindow(w, opening, done = () => { }) {
     if (previous)
         previous.cancel();
     w.style.pointerEvents = opening ? '' : 'none';
+    if(!opening && w===windows.get('Status')) silenceEmotion101();
     if (!prefs.systemMotion || !w.animate) {
         w.style.pointerEvents = '';
         done();
@@ -1421,6 +1426,15 @@ function animateWindow(w, opening, done = () => { }) {
     a.onfinish = () => { if (windowMotion.get(w) !== a)
         return; windowMotion.delete(w); a.cancel(); w.style.pointerEvents = ''; done(); };
 }
+
+function recognitionNotice101(){
+ let host=document.getElementById('notices101');if(!host){host=document.createElement('div');host.id='notices101';host.setAttribute('aria-live','polite');desk.append(host);}
+ while(host.children.length>=3)host.firstElementChild.remove();
+ const n=document.createElement('section');n.className='notice101';n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label','Abrir STATUS');
+ n.innerHTML=`<header><b>◇ B.O.T.T.</b><small>AGORA</small><button aria-label="Dispensar notificação">×</button></header><p>Bem-vindo, Senhor P3LUCHE! :D</p><div>O pequeno está muito feliz com a sua presença!</div><div class="emotion101"><b>ANIMAÇÃO</b><span>100%</span></div><div class="meter101">${'<i></i>'.repeat(16)}</div><footer><small>recognition.sys</small><span>ABRIR STATUS ↗</span></footer>`;
+ let timer,remaining=15000,started;const dismiss=()=>{clearTimeout(timer);if(n.classList.contains('out101'))return;n.classList.add('out101');setTimeout(()=>n.remove(),260);};const resume=()=>{clearTimeout(timer);started=Date.now();timer=setTimeout(dismiss,remaining);};const pause=()=>{clearTimeout(timer);remaining=Math.max(0,remaining-(Date.now()-started));};const activate=()=>{openApp('Status');dismiss();};n.onclick=activate;n.onkeydown=e=>{if(e.target===n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate();}};n.querySelector('button').onclick=e=>{e.stopPropagation();dismiss();};n.onmouseenter=pause;n.onmouseleave=resume;host.append(n);resume();
+}
+
 function openApp(name) { record80("Aplicativo aberto: "+name); menu.hidden = true; interaction('Spark'); if (windows.has(name)) {
     const w = windows.get(name);
     if (w.dataset.closing)
@@ -1588,7 +1602,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
     interaction('Chip'); });
 // V0.7 — entretenimento local
 window.startCopasDesktop = async function (identity) { if (sessionRole)
-    return; sessionRole = identity; next90=Date.now()+delay91(120000,240000); record80("Sessão iniciada: "+identity); const audio = unlock(); const logout = document.createElement('button'); logout.textContent = 'Encerrar sessão'; logout.onclick = () => parent.location.reload(); menu.append(logout); await Promise.race([Promise.resolve(audio).catch(() => { }), new Promise(r => setTimeout(r, 180))]); boot(); identity92(); };
+    return; sessionRole = identity; next90=Date.now()+delay91(120000,240000); record80("Sessão iniciada: "+identity); const audio = unlock(); const logout = document.createElement('button'); logout.textContent = 'Encerrar sessão'; logout.onclick = () => parent.location.reload(); menu.append(logout); await Promise.race([Promise.resolve(audio).catch(() => { }), new Promise(r => setTimeout(r, 180))]); await boot(); if(identity==='P3')setTimeout(()=>{if(sessionRole===identity)identity92();},4000);else identity92(); };
 function modal64(title, message, options = {}) { return new Promise(resolve => { const shade = document.createElement('div'); shade.className = 'modal64'; const panel = document.createElement('section'); panel.className = 'panel64'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); shade.append(panel); const head = document.createElement('header'); head.textContent = title; panel.append(head); const body = document.createElement('div'); body.className = 'body64'; panel.append(body); const text = document.createElement('p'); text.textContent = message; body.append(text); if (options.restricted) {
     text.remove();
     const row = document.createElement('div');
