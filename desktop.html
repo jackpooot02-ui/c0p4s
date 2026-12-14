@@ -1330,6 +1330,36 @@ footer {
 @media (prefers-reduced-motion: reduce) {
     .p3-crt-open,.p3-crt-close,.p3-text-original,.p3-text-warm,.p3-text-playful,.p3-text-firm { animation:none !important; }
 }
+
+/* V0.8.1 — Visualizador de registros */
+.records-window81{display:flex;flex-direction:column}
+.records-window81[hidden]{display:none}
+.records81{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden!important;padding:0!important;background:#100709;color:#e5b16b;font-size:var(--text-size,16px)}
+.records81 *{box-sizing:border-box}
+.records81 .path81,.records81 .footer81{padding:10px 12px;color:#b17b89;font-size:.72em;border-bottom:1px solid #481321;overflow-wrap:anywhere}
+.records81 .tools81{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px}
+.records81 button,.records81 input{font:inherit;border:1px solid #683040;background:#210d14;color:#d68b9a;border-radius:0;padding:7px 9px;min-width:0}
+.records81 button:hover,.records81 input:focus{border-color:#e5b16b;color:#e5b16b;outline:none}
+.records81 button.active81{background:#e5b16b;color:#190b10;border-color:#e5b16b}
+.records81 input{width:100%;background:#190b10;color:#e5b16b}
+.records81 .layout81{display:grid;grid-template-columns:minmax(110px,35%) minmax(0,1fr);flex:1;min-height:0;border-top:1px solid #481321}
+.records81 .side81,.records81 .reader81{overflow:auto;min-height:0;scrollbar-color:#854052 #190b10;scrollbar-width:thin;padding:12px}
+.records81 .side81{background:#15090e;border-right:1px solid #481321}
+.records81 .reader81{padding:16px;overflow-wrap:anywhere}
+.records81 .label81{font-size:.72em;color:#b17b89;letter-spacing:1px;margin:4px 0 10px}
+.records81 .entry81{display:block;width:100%;text-align:left;margin:0 0 7px;line-height:1.4;border-color:#48202d}
+.records81 .entry81 small{display:block;color:#b17b89;font-size:.75em;margin-top:4px}
+.records81 .entry81.selected81{border-color:#e5b16b;background:#2b171a;color:#e5b16b}
+.records81 .entry81.lock81{color:#b76b7d}
+.records81 h2{font-size:1.15em;margin:4px 0 14px;color:#e5b16b}
+.records81 .state81{border:1px solid #62303a;background:#190b10;padding:12px;margin-bottom:15px;color:#d43b54}
+.records81 .filters81{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;font-size:.8em}
+.records81 .event81{border-left:1px solid #67303d;padding-left:12px;margin:0 0 14px;line-height:1.5}
+.records81 .event81 small{display:block;font-size:.72em;opacity:.8;letter-spacing:1px}
+.records81 .obs81{border:1px solid #704326;background:#20120d;padding:12px;margin:12px 0;line-height:1.5}
+.records81 .footer81{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #481321;border-bottom:0}
+.records81 .dot81{animation:blink81 2s infinite;color:#e5b16b}@keyframes blink81{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.records81 .dot81{animation:none}}
 </style>
 <!-- Estrutura visual do desktop -->
 <main id="desk"><svg class="coin" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div id="icons"></div></main><div id="menu" hidden></div><footer><button id="start">♡ C0P4S</button><div id="tasks"></div><span id="clock"></span></footer><div id="crt"></div><div id="grain"></div><div id="dim"></div><div id="boot"><div id="beam"></div></div>
@@ -2523,26 +2553,61 @@ function line80(root, origin, message) {
     row.style.color=colors80[origin];
 }
 function records80(root) {
-    root.replaceChildren(); root.classList.add('records80');
-    const w=root.closest('.window'); w.style.width='min(740px, 95vw)'; w.style.height='min(560px, 85vh)';
-    el6(root,'div','path80','C:/Sistema/REGISTROS.LOG  //  SOMENTE LEITURA');
-    const tools=el6(root,'div','tools80'); let tab='history';
-    const search=el6(tools,'input'); search.placeholder='Pesquisar registros...';
-    const filter=el6(tools,'select'); for(const [v,t] of [['','Todas as origens'],...Object.entries(names80)]) {const o=el6(filter,'option','',t);o.value=v;}
-    const h=btn6(tools,'Histórico',()=>{tab='history';render()}); const l=btn6(tools,'Atividades recentes',()=>{tab='live';render()});
-    const body=el6(root,'div','body80');
-    function render(){
-      if(!root.isConnected)return; body.replaceChildren(); h.classList.toggle('active80',tab==='history');l.classList.toggle('active80',tab==='live');
-      const q=search.value.toLowerCase(); const match=(o,m)=> (!filter.value||filter.value===o)&&m.toLowerCase().includes(q);
-      if(tab==='history') for(const r of history80){
-        if(r.restricted&&sessionRole!=='P3'){if(!q&&!filter.value){const b=btn6(body,'▣ REGISTRO '+r.id+' // ACESSO RESTRITO',()=>notice64('ACESSO RESTRITO.'));b.className='locked80';}continue;}
-        const lines=r.lines.filter(([o,m])=>match(o,m)||(!filter.value&&r.title.toLowerCase().includes(q)));
-        if(!lines.length)continue;
-        const d=el6(body,'details','entry80'); const sum=el6(d,'summary','',r.id+' // '+r.title.toUpperCase());
-        el6(d,'div','state80','ESTADO COMPORTAMENTAL: '+r.state);for(const [o,m] of lines)line80(d,o,m);
-      } else for(const r of [...live80].reverse())if(match(r.origin,r.message)){el6(body,'small','time80',r.time);line80(body,r.origin,r.message);}
+    root.replaceChildren(); root.classList.add('records81');
+    const w=root.closest('.window'); w.classList.add('records-window81');
+    w.style.width='min(820px, 95vw)'; w.style.height='min(650px, 85vh)';
+    w.style.left=Math.max(0,(desk.clientWidth-w.offsetWidth)/2)+'px';
+    w.style.top=Math.max(0,(desk.clientHeight-w.offsetHeight)/2)+'px';
+    el6(root,'div','path81','C:/Sistema/REGISTROS.LOG  //  SOMENTE LEITURA');
+    const tools=el6(root,'div','tools81');
+    let tab='history', origin='', selected=sessionRole==='P3'?'001':'005';
+    const h=btn6(tools,'Histórico',()=>{tab='history';render()});
+    const l=btn6(tools,'Atividades recentes',()=>{tab='live';render()});
+    const search=el6(tools,'input'); search.placeholder='Pesquisar registros...'; search.setAttribute('aria-label','Pesquisar registros');
+    const layout=el6(root,'div','layout81'), side=el6(layout,'div','side81'), reader=el6(layout,'div','reader81');
+    const foot=el6(root,'div','footer81'), count=el6(foot,'span'), active=el6(foot,'span');
+    el6(active,'span','dot81','● '); active.append('ATUALIZAÇÃO ATIVA');
+    const locked=r=>r.restricted&&sessionRole!=='P3';
+    const normalize=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const obsCount={'001':1,'002':1,'003':1,'004':3,'005':2,'006':1};
+    function event(o,m,time='',observation=false){
+        const e=el6(reader,'div',observation?'obs81':'event81'); e.style.color=colors80[o]||colors80.S;
+        el6(e,'small','', (observation?'OBSERVAÇÃO FINAL — ':'')+(names80[o]||o)+(time?' // '+time:''));
+        el6(e,'div','',m);
     }
-    search.oninput=filter.onchange=render; document.addEventListener('records80',()=>{if(root.isConnected&&tab==='live')render()});render();
+    function filters(){const f=el6(reader,'div','filters81'); for(const [v,t] of [['','Todos'],...Object.entries(names80)]){const b=btn6(f,t,()=>{origin=v;render()});b.classList.toggle('active81',origin===v);}}
+    function render(){
+        if(!root.isConnected)return;
+        const oldScroll=reader.scrollTop; side.replaceChildren();reader.replaceChildren();
+        h.classList.toggle('active81',tab==='history');l.classList.toggle('active81',tab==='live');
+        const q=normalize(search.value.trim()); const matches=(o,m)=>!origin||o===origin;
+        if(tab==='live'){
+            el6(side,'div','label81','ATIVIDADES RECENTES');const b=btn6(side,'Histórico local',()=>{});b.className='entry81 selected81';el6(b,'small','',live80.length+' eventos');
+            el6(reader,'h2','','ATIVIDADES RECENTES');filters();
+            const list=[...live80].reverse().filter(r=>matches(r.origin,r.message)&&normalize(r.message+' '+r.time+' '+names80[r.origin]).includes(q));
+            for(const r of list)event(r.origin,r.message,r.time);
+            if(!list.length)el6(reader,'div','label81','Nenhuma atividade encontrada.');count.textContent=list.length+' EVENTOS';reader.scrollTop=oldScroll;return;
+        }
+        el6(side,'div','label81','ARQUIVO HISTÓRICO');
+        const visible=history80.filter(r=>normalize(locked(r)?r.id:r.id+' '+r.title+' '+r.state+' '+r.lines.flat().join(' ')).includes(q));
+        const allowed=visible.filter(r=>!locked(r));
+        if(!allowed.some(r=>r.id===selected))selected=allowed[0]?.id;
+        for(const r of visible){const b=btn6(side,'',()=>{if(locked(r)){record80('Permissão de acesso negada: registro '+r.id,'B');notice64('ACESSO RESTRITO.');return;}selected=r.id;reader.scrollTop=0;render()});b.className='entry81 '+(locked(r)?'lock81':r.id===selected?'selected81':'');
+            if(locked(r))b.insertAdjacentHTML('beforeend','<svg width="12" height="13" viewBox="0 0 12 13" style="vertical-align:middle"><path fill="currentColor" d="M3 1H9V3H10V6H12V13H0V6H2V3H3ZM4 3V6H8V3ZM5 8V11H7V8Z"/></svg> ');
+            b.append('REGISTRO '+r.id);el6(b,'small','',locked(r)?'ACESSO RESTRITO':r.title);
+        }
+        count.textContent=allowed.length+' DISPONÍVEIS / '+(visible.length-allowed.length)+' RESTRITOS';
+        const r=allowed.find(r=>r.id===selected);if(!r){el6(reader,'div','label81','Nenhum registro disponível.');return;}
+        el6(reader,'div','label81','REGISTRO '+r.id+' // HISTÓRICO');el6(reader,'h2','',r.title.toUpperCase());
+        const state=el6(reader,'div','state81');el6(state,'div','label81','ESTADO COMPORTAMENTAL');el6(state,'div','',r.state);
+        el6(reader,'div','label81','SEQUÊNCIA DE EVENTOS');filters();
+        const split=r.lines.length-(obsCount[r.id]||0);
+        r.lines.forEach(([o,m],i)=>{if(matches(o,m))event(o,m,'',i>=split)});
+        reader.scrollTop=oldScroll;
+    }
+    search.oninput=()=>{reader.scrollTop=0;render()};
+    const update=()=>{if(!root.isConnected){document.removeEventListener('records80',update);return;}if(tab==='live')render()};
+    document.addEventListener('records80',update);render();
 }
 function status80(root){
  root.replaceChildren();root.classList.add('records80');el6(root,'div','path80','● MONITORAMENTO ATIVO');
