@@ -344,6 +344,12 @@
     </style>
 <style>
 #zero114{position:fixed;inset:0;z-index:2147483647;background:#080406;color:#d43b54;font:14px 'Share Tech Mono',monospace;overflow:hidden;cursor:none;display:grid;place-items:center;isolation:isolate}#zero114[hidden]{display:none!important}#zero114 .zu{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(0deg,transparent 0 3px,#d43b5409 3px 4px)}#zero114 .zt,#zero114 .zb{position:absolute;left:0;right:0;padding:16px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px}#zero114 .zt{top:0;border-bottom:1px solid #67303d}#zero114 .zb{bottom:0;border-top:1px solid #67303d}#zero114 .zc{width:min(88vw,540px);text-align:center}#zero114 h2{font-size:clamp(23px,5vw,44px);letter-spacing:4px;text-shadow:0 0 18px #d43b5488;margin:18px 0}#zero114 .zl{border:1px solid #67303d;background:#16070d;padding:16px;text-align:left;min-height:145px;line-height:1.9;font-size:clamp(11px,2vw,14px)}#zero114 .zd{border:1px solid #ff4059;background:#35101c;color:#ff4059;padding:16px;margin-top:14px;font-size:clamp(15px,3vw,24px);letter-spacing:4px}#zero114 .zp{height:4px;background:#39131f;margin-top:12px}#zero114 .zp i{display:block;height:100%;background:#d43b54;width:0;transition:width .2s}#zero114 .zn{position:absolute;inset:0;pointer-events:none}#zero114 .zn i{position:absolute;height:3px;background:#d43b54;opacity:.4}#zero114 .zs{font-size:11px;letter-spacing:2px;color:#a66b78}#zero114 .sweep{position:absolute;left:0;right:0;height:18px;background:linear-gradient(transparent,#d43b5426,transparent);animation:zeroSweep 2s linear infinite;pointer-events:none}@keyframes zeroSweep{from{top:-20px}to{top:100%}}html.zeroBlack,html.zeroBlack body{background:#000!important;cursor:none!important}html.zeroBlack body>*:not(#zero114){visibility:hidden!important}html.zeroBlack body::before,html.zeroBlack body::after,html.zeroBlack::before,html.zeroBlack::after{display:none!important}
+
+#zero114 .zn{overflow:hidden;z-index:5}
+#zero114 .zn i{display:block;will-change:transform;box-shadow:0 1px #79283d;background:linear-gradient(90deg,transparent,#a52d49 12%,#d43b54 55%,#421321 90%,transparent)}
+#zero114 .zu{overflow:hidden}
+#zero114 .zc{will-change:transform}
+#zero114 .zp i{transition:width 85ms steps(3,end)}
 </style></head>
 <body>
     <div id="tv-noise" aria-hidden="true"></div>
@@ -565,13 +571,39 @@
           const z=document.createElement('div');z.id='zero114';z.innerHTML=`<div class="zu"><div class="zt"><span>■ SECURITY.SYS</span><span>CONTROLE ADMINISTRATIVO // P3</span></div><div class="zc"><div class="zs">DIRETRIZ ADMINISTRATIVA // 00</div><h2 style="visibility:hidden">PROTOCOLO ZERO</h2><div class="zl"></div><div class="zp"><i></i></div><div class="zd" style="visibility:hidden">ACESSO IMPEDIDO</div><div class="zs status" style="visibility:hidden;margin-top:14px">INTERROMPENDO SESSÃO...</div></div><div class="zb"><span>AUTHORIZATION // P3</span><span>■ INTERVENÇÃO ADMINISTRATIVA</span></div><div class="sweep"></div><div class="zn"></div></div>`;
           document.body.append(z);document.documentElement.classList.add('zeroBlack');
           const ui=z.querySelector('.zu'),noise=z.querySelector('.zn');
-          function glitch(){ui.animate([{transform:'translate(0)'},{transform:'translate(-9px,2px)'},{transform:'translate(6px,-3px)'},{transform:'translate(-3px,1px)'},{transform:'translate(0)'}],{duration:320,easing:'steps(5,end)'});noise.replaceChildren();for(let i=0;i<12;i++){let n=document.createElement('i');n.style.cssText=`top:${Math.random()*100}%;left:${Math.random()*70}%;width:${10+Math.random()*60}%`;noise.append(n)}setTimeout(()=>noise.replaceChildren(),280);}
+          let surgeUntil=0, finalSurge=false, noiseFrame=0, lastNoise=0;
+          const bars=Array.from({length:30},()=>{const n=document.createElement('i');noise.append(n);return n;});
+          const rand=(a,b)=>a+Math.random()*(b-a);
+          function animateNoise(now){
+            const strong=now<surgeUntil||finalSurge;
+            if(now-lastNoise>(strong?32:65)){
+              lastNoise=now;
+              bars.forEach((n,i)=>{
+                const visible=i<(strong?30:14);
+                n.style.display=visible?'block':'none';
+                if(!visible)return;
+                n.style.cssText=`top:${rand(0,100)}%;left:${rand(-18,85)}%;width:${rand(8,strong?115:65)}%;height:${rand(1,strong?19:5)}px;opacity:${rand(.08,strong?.48:.22)};transform:translate(${rand(-45,45)}px,${rand(-5,5)}px);`;
+                if(i%5===0)n.style.background='#080406';
+              });
+            }
+            noiseFrame=requestAnimationFrame(animateNoise);
+          }
+          noiseFrame=requestAnimationFrame(animateNoise);
+          function glitch(){
+            surgeUntil=performance.now()+520;
+            const center=z.querySelector('.zc');
+            center.animate([{transform:'translate(0)',textShadow:'none'},{transform:'translate(-18px,3px) skewX(-5deg)',textShadow:'5px 0 #77324a,-4px 0 #80606b'},{transform:'translate(12px,-2px) skewX(3deg)'},{transform:'translate(-7px,1px)'},{transform:'translate(4px,0)'},{transform:'translate(0)'}],{duration:480,easing:'steps(2,end)'});
+            for(const el of z.querySelectorAll('h2,.zd,.zl')){
+              if(getComputedStyle(el).visibility==='hidden')continue;
+              el.animate([{clipPath:'inset(0)'},{clipPath:'inset(12% 0 30% 0)'},{clipPath:'inset(48% 0 0 0)'},{clipPath:'inset(0 0 18% 0)'},{clipPath:'inset(0)'}],{duration:230,easing:'steps(1,end)'});
+            }
+          }
           function impact(el){el.style.visibility='visible';el.animate([{transform:'scale(1.16)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:500,easing:'cubic-bezier(.1,.8,.2,1)'});glitch();}
           glitch();const rows=['> Limite de autenticação excedido.','> Identidade não reconhecida.','> Diretriz administrativa localizada.','> Autorização de origem: P3.','> Executando PROTOCOLO ZERO...'];
-          for(let i=0;i<rows.length;i++){await wait(i===4?500:210);let d=document.createElement('div');d.textContent=rows[i];z.querySelector('.zl').append(d);z.querySelector('.zp i').style.width=(i+1)*20+'%';zeroPlay(1);if(i===3)glitch();}
-          await wait(250);impact(z.querySelector('h2'));zeroPlay(2);await wait(650);impact(z.querySelector('.zd'));zeroPlay(3);await wait(1700);z.querySelector('.status').style.visibility='visible';await wait(1300);glitch();await wait(300);zeroPlay(4);
-          await ui.animate([{transform:'scale(1)'},{transform:'scaleY(.012)',filter:'brightness(2)',offset:.65},{transform:'scale(.002,.012)',opacity:0}],{duration:450,fill:'forwards',easing:'ease-in'}).finished.catch(()=>{});
-          z.replaceChildren();z.style.background='#000';zeroSounds.forEach(a=>a.pause());
+          for(let i=0;i<rows.length;i++){await wait(i===4?500:210);let d=document.createElement('div');d.textContent=rows[i];z.querySelector('.zl').append(d);const bar=z.querySelector('.zp i'),target=(i+1)*20;bar.style.width=Math.max(0,target-13)+'%';setTimeout(()=>{bar.style.width=target+'%';},85);zeroPlay(1);if(i===3)glitch();}
+          await wait(250);impact(z.querySelector('h2'));zeroPlay(2);await wait(650);impact(z.querySelector('.zd'));zeroPlay(3);await wait(1700);z.querySelector('.status').style.visibility='visible';await wait(1300);finalSurge=true;glitch();await wait(300);zeroPlay(4);
+          await ui.animate([{transform:'scale(1)'},{transform:'scaleY(.012)',filter:'brightness(1.15)',offset:.65},{transform:'scale(.002,.012)',opacity:0}],{duration:450,fill:'forwards',easing:'ease-in'}).finished.catch(()=>{});
+          cancelAnimationFrame(noiseFrame);z.replaceChildren();z.style.background='#000';zeroSounds.forEach(a=>a.pause());
         }
 
         function showGate() {
