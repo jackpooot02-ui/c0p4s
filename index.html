@@ -110,7 +110,7 @@
         }
 
         /* Efeitos de glitch */
-        main.glitch h1{
+        main.glitch .card-front{
             text-shadow:3px 0 #e02b46,-3px 0 #e8ad55;
             animation:tear .38s steps(3,end)
         }
@@ -161,16 +161,77 @@
                 transform:none
             }
         }
+
+        /* Entrada: carta interativa */
+        body { overflow-x: hidden; }
+        main { display: flex; flex-direction: column; align-items: center; }
+        #card-slot {
+            width: 150px; height: 220px;
+            perspective: 900px;
+            animation: card-arrive 1s ease-out both;
+            transition: width .7s, height .7s;
+        }
+        #card-rotation { width: 150px; height: 220px; transition: transform .7s; }
+        #access-card {
+            position: relative; width: 100%; height: 100%;
+            margin: 0; padding: 0; border: 0; background: none;
+            transform-style: preserve-3d; transition: transform .8s;
+        }
+        .card-face {
+            position: absolute; inset: 0; display: grid; place-items: center;
+            border: 2px solid #c88d51; border-radius: 9px;
+            backface-visibility: hidden; color: #ffd080;
+            box-shadow: 0 0 24px #9e203344;
+        }
+        .card-back {
+            background: repeating-linear-gradient(45deg,#300a13 0 9px,#521021 9px 11px);
+            outline: 1px solid #b67b46; outline-offset: -9px;
+            font-size: 64px;
+        }
+        .card-front { background: #16090d; transform: rotateY(180deg); }
+        .card-front h1 { font-size: 29px; margin: 0; transform: rotate(-90deg); }
+        #access-card.flipped { transform: rotateY(180deg); }
+        #card-slot.landscape { width: 220px; height: 150px; }
+        #card-slot.landscape #card-rotation { transform: translate(35px,-35px) rotate(90deg); }
+        #access-hint { margin-top: 20px; letter-spacing: 2px; font-size: 12px; }
+        #terminal {
+            width: 100%; display: grid; grid-template-rows: 0fr;
+            opacity: 0; transition: grid-template-rows .9s, opacity .6s;
+        }
+        #terminal.open { grid-template-rows: 1fr; opacity: 1; }
+        .terminal-inner { overflow: hidden; min-height: 0; }
+        .terminal-content { border: 1px solid #71323a; padding: 16px; background: #100609; }
+        @keyframes card-arrive {
+            from { transform: translateX(100vw) rotate(15deg); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #card-slot, #card-rotation, #access-card, #terminal { animation: none; transition: none; }
+        }
     </style>
 </head>
 <body>
     <!-- HTML: estrutura da interface -->
     <main>
-        <h1>C0P4S</h1>
-        <div class="sub">// CORRELATION OF PATTERNS FOR SYNTHESIS</div>
-        <div id="log" aria-live="polite"></div>
-        <div id="end"></div>
-        <button id="restart">REINICIALIZAR</button>
+        <div id="card-slot">
+            <div id="card-rotation">
+                <button id="access-card" aria-label="Virar carta e iniciar sistema">
+                    <span class="card-face card-back">♡</span>
+                    <span class="card-face card-front"><span style="font-family:Silkscreen,monospace;font-size:29px;transform:rotate(-90deg)">C0P4S</span></span>
+                </button>
+            </div>
+        </div>
+        <div id="access-hint">[ CLIQUE NA CARTA ]</div>
+        <section id="terminal" inert>
+            <div class="terminal-inner">
+                <div class="terminal-content">
+                    <div class="sub">// CORRELATION OF PATTERNS FOR SYNTHESIS</div>
+                    <div id="log" aria-live="polite"></div>
+                    <div id="end"></div>
+                    <button id="restart">REINICIALIZAR</button>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- JavaScript: comportamento do sistema -->
@@ -226,15 +287,34 @@
         }
 
         document.querySelector('#restart').onclick = boot;
-        boot();
 
-        // 4. Glitches aleatórios (intervalo de 6 a 16 segundos)
+        // 4. Entrada: virar carta, girar e abrir terminal
+        const card = document.querySelector('#access-card');
+        const slot = document.querySelector('#card-slot');
+        const terminal = document.querySelector('#terminal');
+        const wait = ms => new Promise(resolve => setTimeout(resolve, reduced.matches ? 0 : ms));
+        let started = false;
+        card.addEventListener('click', async () => {
+            if (started) return;
+            started = true;
+            document.querySelector('#access-hint').hidden = true;
+            card.classList.add('flipped');
+            await wait(850);
+            slot.classList.add('landscape');
+            await wait(750);
+            terminal.classList.add('open');
+            await wait(950);
+            terminal.inert = false;
+            boot();
+        });
+
+        // 5. Glitches aleatórios (intervalo de 6 a 16 segundos)
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
         const main = document.querySelector('main');
 
         function glitchLoop() {
             setTimeout(() => {
-                if (!reduced.matches && !document.hidden) {
+                if (terminal.classList.contains('open') && !reduced.matches && !document.hidden) {
                     main.classList.add('glitch');
                     const nodes = [...log.querySelectorAll('.entry span:first-child')];
                     const node = nodes[Math.floor(Math.random() * nodes.length)];
