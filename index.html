@@ -112,7 +112,7 @@
         /* Efeitos de glitch */
         main.glitch .card-label{
             text-shadow:3px 0 #e02b46,-3px 0 #e8ad55;
-            animation:label-tear .38s steps(3,end)
+            animation:none
         }
         main.glitch .entry:nth-child(3n){
             transform:translateX(3px);
@@ -196,22 +196,8 @@
         .card-front { background: #16090d; transform: rotateY(180deg); }
         /* Título e subtítulo na face da carta */
         .card-label { position: absolute; width: 200px; text-align: center; transform: rotate(-90deg); }
-        .card-title {
-    display: block;
-    font-family: Silkscreen, monospace;
-    font-size: 48px;
-}
-       .card-subtitle {
-    display: block;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    font-size: 11px;
-    line-height: 1.5;
-    margin-top: 8px;
-    color: #d52b46;
-}
+        .card-title { display: block; font-family: Silkscreen, monospace; font-size: 48px; }
+        .card-subtitle { display: block; position: absolute; top: 100%; left: 0; width: 100%; font-size: 11px; line-height: 1.5; margin-top: 8px; color: #d52b46; }
         .card-subtitle { visibility: hidden; }
         main.booting .card-subtitle { visibility: visible; animation: subtitle-reveal .6s both; }
         @keyframes subtitle-reveal { from { opacity: 0; } to { opacity: 1; } }
@@ -249,6 +235,32 @@
         @media (prefers-reduced-motion: reduce) {
             #card-slot, #card-rotation, #access-card, #terminal, main.booting .card-subtitle, main::before { animation: none; transition: none; }
         }
+    
+        /* 6. Centralização e autenticação */
+        .card-label { transition: transform .7s ease; }
+        main.booting .card-label { transform: rotate(-90deg) translateX(20px); }
+        .card-subtitle { margin-top: 4px; }
+        [hidden] { display: none !important; }
+        #auth { margin-top: 20px; }
+        #auth form { display: flex; gap: 8px; flex-wrap: wrap; }
+        input { flex: 1; min-width: 140px; background: #100609; border: 1px solid #71323a; color: #ffd080; padding: 10px; font: inherit; border-radius: 0; }
+        #auth button, #duel button, #workspace button { margin: 0; }
+        #secret-die { position: fixed; right: 12px; bottom: 12px; opacity: .3; border: 0; font-size: 26px; z-index: 2; }
+        #secret-die:hover, #secret-die:focus-visible { opacity: 1; }
+        #duel, #workspace { width: 100%; padding-top: 20px; }
+        #duel h2, #workspace h2 { font: 20px Silkscreen, monospace; color: #ffd080; text-align: center; }
+        .dice-row { display: flex; align-items: center; justify-content: space-around; gap: 12px; margin: 24px 0; text-align: center; }
+        .die { width: 76px; height: 76px; margin: 14px auto; display: grid; grid-template: repeat(3,1fr)/repeat(3,1fr); padding: 9px; gap: 3px; border: 2px solid currentColor; background: #18090e; transition: box-shadow .6s; }
+        .die span { width: 10px; height: 10px; border-radius: 50%; background: currentColor; place-self: center; visibility: hidden; }
+        #copas-die { color: #ffd080; }
+        .jump { animation: hop .32s ease-out; }
+        .glow { box-shadow: 0 0 12px currentColor, 0 0 28px #e9ad6350; }
+        @keyframes hop { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-9px); } }
+        #speech { text-align: center; color: #ffd080; min-height: 42px; }
+        .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+        .file-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #71323a; padding: 10px 0; flex-wrap: wrap; }
+        button:disabled { opacity: .45; cursor: default; }
+        @media (prefers-reduced-motion: reduce) { .card-label, .die { transition: none; animation: none; } }
     </style>
 </head>
 <body>
@@ -272,11 +284,35 @@
                 <div class="terminal-content">
                     <div id="log" aria-live="polite"></div>
                     <div id="end"></div>
-                    <button id="restart">REINICIALIZAR</button>
+                    <section id="auth" hidden>
+                        <form id="login-form">
+                            <input id="password" type="password" placeholder="CÓDIGO DE ACESSO" aria-label="Código de acesso" required>
+                            <button type="submit">AUTENTICAR</button>
+                        </form>
+                        <p id="auth-message" aria-live="polite"></p>
+                    </section>
                 </div>
             </div>
         </section>
+        <section id="duel" hidden>
+            <h2>PROBABILITY DUEL</h2>
+            <div class="dice-row">
+                <div>VISITANTE<div class="die" id="visitor-die"></div><span id="visitor-value">--</span></div>
+                <span>VS</span>
+                <div>C0P4S<div class="die" id="copas-die"></div><span id="copas-value">--</span></div>
+            </div>
+            <p id="speech" aria-live="polite">Uma aposta?</p>
+            <div class="actions"><button id="roll">LANÇAR DADOS</button><button id="back">VOLTAR</button></div>
+        </section>
+        <section id="workspace" hidden>
+            <h2 id="identity"></h2>
+            <p id="permission"></p>
+            <div id="files"></div>
+            <p id="file-content" aria-live="polite"></p>
+            <button id="logout">ENCERRAR SESSÃO</button>
+        </section>
     </main>
+    <button id="secret-die" aria-label="Dado" hidden>⚄</button>
 
     <!-- JavaScript: comportamento do sistema -->
     <script>
@@ -310,6 +346,8 @@
                 if (i === entries.length) {
                     clearInterval(timer);
                     end.textContent = '> ACESSO DISPONÍVEL. ▊';
+                    document.querySelector('#auth').hidden = false;
+                    document.querySelector('#secret-die').hidden = false;
                     return;
                 }
 
@@ -332,7 +370,7 @@
             }, 320);
         }
 
-        document.querySelector('#restart').onclick = boot;
+
 
         // 4. Entrada: virar carta, girar e abrir terminal
         const card = document.querySelector('#access-card');
@@ -360,7 +398,7 @@
 
         function glitchLoop() {
             setTimeout(() => {
-                if (terminal.classList.contains('open') && !reduced.matches && !document.hidden) {
+                if (!terminal.hidden && terminal.classList.contains('open') && !reduced.matches && !document.hidden) {
                     main.classList.add('glitch');
                     const nodes = [...log.querySelectorAll('.entry span:first-child')];
                     const node = nodes[Math.floor(Math.random() * nodes.length)];
@@ -380,6 +418,131 @@
         }
 
         glitchLoop();
+
+        // 6. Autenticação narrativa (não é segurança real)
+        const $ = id => document.getElementById(id);
+        let role = null;
+        function showGate() {
+            role = null;
+            terminal.hidden = false;
+            $('duel').hidden = true;
+            $('workspace').hidden = true;
+            $('secret-die').hidden = false;
+            $('password').value = '';
+            $('auth-message').textContent = '';
+        }
+        $('login-form').addEventListener('submit', event => {
+            event.preventDefault();
+            const code = $('password').value;
+            if (code === 'p3luche') enter('P3');
+            else if (code === '777') enter('C0P4S');
+            else {
+                $('auth-message').textContent = '> ACESSO NEGADO. IDENTIDADE NÃO RECONHECIDA.';
+                $('password').value = '';
+            }
+        });
+
+        // 7. Duelo secreto: dois D6, maior resultado vence
+        const patterns = [[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+        function face(id, n) {
+            [...$(id).children].forEach((dot,i) => dot.style.visibility = patterns[n-1].includes(i) ? 'visible' : 'hidden');
+        }
+        for (const id of ['visitor-die','copas-die']) {
+            for (let i=0;i<9;i++) $(id).append(document.createElement('span'));
+            face(id,1);
+        }
+        let busy = false;
+        $('secret-die').onclick = () => {
+            terminal.hidden = true;
+            $('secret-die').hidden = true;
+            $('duel').hidden = false;
+            $('speech').textContent = 'Uma aposta?';
+            $('roll').textContent = 'LANÇAR DADOS';
+            for (const id of ['visitor-die','copas-die']) { $(id).classList.remove('glow'); face(id,1); }
+            $('visitor-value').textContent = $('copas-value').textContent = '--';
+        };
+        $('back').onclick = showGate;
+        const randomDie = () => 1 + Math.floor(Math.random()*6);
+        async function rollDie(id,value) {
+            $(id).classList.add('jump');
+            $(value).textContent = '...';
+            let n;
+            for (let i=0;i<13;i++) {
+                n = randomDie(); face(id,n);
+                await wait(45+i*i*1.7);
+                if(i===5) $(id).classList.remove('jump');
+            }
+            $(id).classList.remove('jump');
+            $(value).textContent = n;
+            return n;
+        }
+        $('roll').onclick = async () => {
+            if (busy) return;
+            busy = true;
+            $('roll').disabled = $('back').disabled = true;
+            for (const id of ['visitor-die','copas-die']) $(id).classList.remove('glow');
+            $('copas-value').textContent = '--';
+            $('speech').textContent = 'Sua vez.';
+            const a = await rollDie('visitor-die','visitor-value');
+            await wait(400);
+            $('speech').textContent = 'Minha vez.';
+            const b = await rollDie('copas-die','copas-value');
+            await wait(450);
+            if (a>b) {
+                $('visitor-die').classList.add('glow');
+                $('speech').textContent = 'Justo.';
+                await wait(1500);
+                enter('VISITANTE');
+            } else if (b>a) {
+                $('copas-die').classList.add('glow');
+                $('speech').textContent = 'Outra aposta?';
+            } else $('speech').textContent = 'Empate. De novo.';
+            $('roll').textContent = 'JOGAR NOVAMENTE';
+            $('roll').disabled = $('back').disabled = false;
+            busy = false;
+        };
+
+        // 8. Painéis de acesso e arquivos demonstrativos
+        const files = [
+            {name:'REGISTROS.LOG', public:true, blocked:false, content:'Arquivo demonstrativo.'},
+            {name:'BACKUP_001.DAT', public:false, blocked:false, content:'Arquivo demonstrativo.'},
+            {name:'BACKUP_RESTRITO.DAT', public:false, blocked:true, content:'Arquivo demonstrativo.'}
+        ];
+        try {
+            const saved = JSON.parse(localStorage.getItem('copas-permissions-v07') || 'null');
+            if (Array.isArray(saved)) files.forEach((f,i) => { if(typeof saved[i]==='boolean') f.blocked=saved[i]; });
+        } catch (_) {}
+        function enter(identity) {
+            role = identity;
+            terminal.hidden = true;
+            $('duel').hidden = true;
+            $('secret-die').hidden = true;
+            $('workspace').hidden = false;
+            $('identity').textContent = identity;
+            $('permission').textContent = identity==='P3' ? '> ACESSO ADMINISTRATIVO.' : identity==='C0P4S' ? '> IDENTIDADE NATIVA. RESTRIÇÕES ADMINISTRATIVAS ATIVAS.' : '> ACESSO CONCEDIDO. SOMENTE LEITURA.';
+            renderFiles();
+        }
+        function renderFiles() {
+            $('files').replaceChildren();
+            $('file-content').textContent = '';
+            files.forEach(file => {
+                if (role==='VISITANTE' && (!file.public || file.blocked)) return;
+                const row = document.createElement('div'); row.className='file-row';
+                const label = document.createElement('span');
+                label.textContent = file.name + (file.blocked ? ' // BLOQUEADO' : '');
+                const read = document.createElement('button'); read.textContent='VISUALIZAR';
+                read.disabled = role!=='P3' && file.blocked;
+                read.onclick = () => { if(role==='P3' || (!file.blocked && (role==='C0P4S' || (role==='VISITANTE' && file.public)))) $('file-content').textContent=file.content; };
+                row.append(label,read);
+                if (role==='P3') {
+                    const toggle=document.createElement('button'); toggle.textContent=file.blocked?'LIBERAR':'BLOQUEAR';
+                    toggle.onclick=()=>{ if(role!=='P3') return; file.blocked=!file.blocked; try { localStorage.setItem('copas-permissions-v07',JSON.stringify(files.map(f=>f.blocked))); } catch (_) {} renderFiles(); };
+                    row.append(toggle);
+                }
+                $('files').append(row);
+            });
+        }
+        $('logout').onclick=showGate;
     </script>
 </body>
 </html>
