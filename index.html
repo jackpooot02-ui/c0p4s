@@ -649,17 +649,47 @@
             read: name => {const f=files.find(f=>f.name===name);return f?f.content:null;},
             toggle: name => {const f=files.find(f=>f.name===name);if(f){f.blocked=!f.blocked;try{localStorage.setItem('copas-permissions-v07',JSON.stringify(files.map(f=>f.blocked)))}catch(_){}}}
         };
-        function enter(identity) {
-            if(typeof desktopFrame.contentWindow.startCopasDesktop!=='function'){
-                desktopFrame.addEventListener('load',()=>enter(identity),{once:true});return;
-            }
-            role=identity;
-            terminal.hidden=true; $('auth').hidden=true; $('duel').hidden=true; $('secret-die').hidden=true; $('workspace').hidden=true;
-            main.hidden=true; main.inert=true;
-            desktopFrame.hidden=false;
-            desktopFrame.contentWindow.startCopasDesktop(identity);
-            desktopFrame.focus();
-        }
+       
+let enteringDesktop = false;
+
+async function enter(identity) {
+    if (enteringDesktop) return;
+
+    if (typeof desktopFrame.contentWindow.startCopasDesktop !== 'function') {
+        desktopFrame.addEventListener('load', () => enter(identity), { once: true });
+        return;
+    }
+
+    enteringDesktop = true;
+    role = identity;
+    main.inert = true;
+
+    $('auth-message').textContent = '> ACESSO AUTORIZADO.';
+
+    // Tempo de confirmação
+    await wait(1200);
+
+    // Desaparecimento gradual
+    main.classList.add('intro-fade');
+    await wait(600);
+
+    // Ocultar sistema de acesso
+    terminal.hidden = true;
+    $('auth').hidden = true;
+    $('duel').hidden = true;
+    $('secret-die').hidden = true;
+    $('workspace').hidden = true;
+    main.hidden = true;
+
+    // Intervalo escuro
+    await wait(1000);
+
+    // Inicialização do desktop
+    desktopFrame.hidden = false;
+    desktopFrame.contentWindow.startCopasDesktop(identity);
+    desktopFrame.focus();
+}
+
         function renderFiles() {
             $('files').replaceChildren();
             $('file-content').textContent = '';
