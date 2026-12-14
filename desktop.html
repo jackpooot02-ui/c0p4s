@@ -198,11 +198,7 @@ footer {
         width: 48vw;
     }
 }
-@media(prefers-reduced-motion:reduce) {
-    .glitch {
-        animation: none;
-    }
-}
+
 #boot {
     position: fixed;
     inset: 0;
@@ -1327,9 +1323,7 @@ footer {
 .p3-message-slot { position:relative; }
 .p3-message-reserve { visibility:hidden; }
 .p3-message-live { position:absolute; inset:0; margin:0 !important; }
-@media (prefers-reduced-motion: reduce) {
-    .p3-crt-open,.p3-crt-close,.p3-text-original,.p3-text-warm,.p3-text-playful,.p3-text-firm { animation:none !important; }
-}
+
 
 /* V0.8.1 — Visualizador de registros */
 .records-window81{display:flex;flex-direction:column}
@@ -1359,11 +1353,12 @@ footer {
 .records81 .obs81{border:1px solid #704326;background:#20120d;padding:12px;margin:12px 0;line-height:1.5}
 .records81 .footer81{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #481321;border-bottom:0}
 .records81 .dot81{animation:blink81 2s infinite;color:#e5b16b}@keyframes blink81{50%{opacity:.3}}
-@media(prefers-reduced-motion:reduce){.records81 .dot81{animation:none}}
+
 
 /* V0.8.2 — Terminal e STATUS */
 .console82{display:flex;flex-direction:column;min-height:0;overflow:hidden!important;padding:0!important;background:#100709;color:#e5b16b;font-size:var(--text-size,16px)}
-.console82 *{box-sizing:border-box}.console82 .screen82,.console82 .logs82{flex:1;min-height:0;overflow:auto;scrollbar-color:#854052 #190b10;scrollbar-width:thin;padding:18px;line-height:1.65}.console82 .ascii82{font-family:monospace;font-size:clamp(8px,1.5vw,13px);line-height:1.12;color:#d43b54;margin:0 0 8px;white-space:pre}.console82 .muted82,.console82 small{color:#b17b89;font-size:.72em}.console82 .intro82{margin-top:18px}.console82 .output82{margin-top:16px}.console82 .response82{white-space:pre-wrap;overflow-wrap:anywhere}.console82 .prompt82{display:flex;align-items:center;gap:8px;color:#d43b54;margin-top:8px}.console82 .prompt82 input{flex:1;min-width:0;background:transparent!important;border:0!important;outline:none;color:#ffda99;font:inherit;padding:0;caret-color:#e5b16b}.console82 .prompt82 input::placeholder{color:#986b78}.console82 .cursor82{animation:blink82 1s steps(1) infinite;color:#e5b16b}.console82 .foot82,.console82 .section82{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid #481321;color:#b17b89;font-size:.72em}.console82 .live82:before{content:'■';color:#e5b16b;margin-right:6px;animation:blink82 1.8s infinite}.console82 .head82{display:flex;justify-content:space-between;gap:8px;padding:14px;border-bottom:1px solid #67303d}.console82 .title82{color:#d43b54;font-size:1.3em;letter-spacing:2px}.console82 .right82{text-align:right;font-size:.72em}.console82 .grid82{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;overflow:auto;flex-shrink:1}.console82 .metric82{background:#190b10;border:1px solid #67303d;padding:12px;min-width:0}.console82 .metric82 small{display:block}.console82 .value82{font-size:1.15em;margin:8px 0;overflow-wrap:anywhere}.console82 .meter82{display:flex;gap:3px;margin:10px 0}.console82 .meter82 i{height:6px;flex:1}.console82 .logs82{padding:12px;min-height:65px}.console82 .event82{display:flex;gap:10px;margin-bottom:8px;overflow-wrap:anywhere}.console82 .event82 small{flex:0 0 110px}.console82 .event82 span{min-width:0}@keyframes blink82{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.console82 .cursor82,.console82 .live82:before{animation:none}}
+.console82 *{box-sizing:border-box}.console82 .screen82,.console82 .logs82{flex:1;min-height:0;overflow:auto;scrollbar-color:#854052 #190b10;scrollbar-width:thin;padding:18px;line-height:1.65}.console82 .ascii82{font-family:monospace;font-size:clamp(8px,1.5vw,13px);line-height:1.12;color:#d43b54;margin:0 0 8px;white-space:pre}.console82 .muted82,.console82 small{color:#b17b89;font-size:.72em}.console82 .intro82{margin-top:18px}.console82 .output82{margin-top:16px}.console82 .response82{white-space:pre-wrap;overflow-wrap:anywhere}.console82 .prompt82{display:flex;align-items:center;gap:8px;color:#d43b54;margin-top:8px}.console82 .prompt82 input{flex:1;min-width:0;background:transparent!important;border:0!important;outline:none;color:#ffda99;font:inherit;padding:0;caret-color:#e5b16b}.console82 .prompt82 input::placeholder{color:#986b78}.console82 .cursor82{animation:blink82 1s steps(1) infinite;color:#e5b16b}.console82 .foot82,.console82 .section82{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid #481321;color:#b17b89;font-size:.72em}.console82 .live82:before{content:'■';color:#e5b16b;margin-right:6px;animation:blink82 1.8s infinite}.console82 .head82{display:flex;justify-content:space-between;gap:8px;padding:14px;border-bottom:1px solid #67303d}.console82 .title82{color:#d43b54;font-size:1.3em;letter-spacing:2px}.console82 .right82{text-align:right;font-size:.72em}.console82 .grid82{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;overflow:auto;flex-shrink:1}.console82 .metric82{background:#190b10;border:1px solid #67303d;padding:12px;min-width:0}.console82 .metric82 small{display:block}.console82 .value82{font-size:1.15em;margin:8px 0;overflow-wrap:anywhere}.console82 .meter82{display:flex;gap:3px;margin:10px 0}.console82 .meter82 i{height:6px;flex:1}.console82 .logs82{padding:12px;min-height:65px}.console82 .event82{display:flex;gap:10px;margin-bottom:8px;overflow-wrap:anywhere}.console82 .event82 small{flex:0 0 110px}.console82 .event82 span{min-width:0}@keyframes blink82{50%{opacity:.25}}
+html.motion-off *,html.motion-off *::before,html.motion-off *::after{animation:none!important;transition:none!important}
 </style>
 <!-- Estrutura visual do desktop -->
 <main id="desk"><svg class="coin" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div id="icons"></div></main><div id="menu" hidden></div><footer><button id="start">♡ C0P4S</button><div id="tasks"></div><span id="clock"></span></footer><div id="crt"></div><div id="grain"></div><div id="dim"></div><div id="boot"><div id="beam"></div></div>
@@ -1383,7 +1378,7 @@ function animateWindow(w, opening, done = () => { }) {
     if (previous)
         previous.cancel();
     w.style.pointerEvents = opening ? '' : 'none';
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !w.animate) {
+    if (!prefs.systemMotion || !w.animate) {
         w.style.pointerEvents = '';
         done();
         return;
@@ -1456,13 +1451,13 @@ function glitch() { setTimeout(() => { if (prefs.glitch)
     desk.classList.add('glitch'); setTimeout(() => desk.classList.remove('glitch'), 260); glitch(); }, 6000 + Math.random() * 10000); }
 glitch();
 // PREFERÊNCIAS LOCAIS
-const defaults = { bright: 100, font: "M", crtLevel: "Médio", bootAnimation: true, crt: true, grain: true, glitch: true, volume: 60, bootSound: true, interaction: true, notifications: true };
+const defaults = { bright: 100, font: "M", crtLevel: "Médio", bootAnimation: true, systemMotion: true, crt: true, grain: true, glitch: true, volume: 60, bootSound: true, interaction: true, notifications: true };
 let prefs = { ...defaults };
 try {
     Object.assign(prefs, JSON.parse(localStorage.getItem('c0p4s.settings') || '{}'));
 }
 catch (e) { }
-function applyPrefs() { document.querySelector('#dim').style.opacity = (100 - prefs.bright) / 200; document.querySelector('#crt').style.display = prefs.crtLevel === 'Off' ? 'none' : ''; document.querySelector('#crt').style.opacity = ({ 'Leve': .4, 'Médio': .75, 'Forte': 1 })[prefs.crtLevel] || .75; document.documentElement.style.setProperty('--text-size', ({ P: 13, M: 16, G: 18, GG: 21 })[prefs.font] + 'px'); document.querySelector('#grain').style.display = prefs.grain ? '' : 'none'; try {
+function applyPrefs() { document.documentElement.classList.toggle("motion-off", !prefs.systemMotion); document.querySelector('#dim').style.opacity = (100 - prefs.bright) / 200; document.querySelector('#crt').style.display = prefs.crtLevel === 'Off' ? 'none' : ''; document.querySelector('#crt').style.opacity = ({ 'Leve': .4, 'Médio': .75, 'Forte': 1 })[prefs.crtLevel] || .75; document.documentElement.style.setProperty('--text-size', ({ P: 13, M: 16, G: 18, GG: 21 })[prefs.font] + 'px'); document.querySelector('#grain').style.display = prefs.grain ? '' : 'none'; try {
     localStorage.setItem('c0p4s.settings', JSON.stringify(prefs));
 }
 catch (e) { } }
@@ -1504,7 +1499,7 @@ else if (!test) {
     unlock().catch(() => { });
 } if (mode !== 'silent' && ac?.state === 'running')
     bootSound(rare); try {
-    if ((test || prefs.bootAnimation) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if ((test || prefs.bootAnimation) && prefs.systemMotion) {
         const a = beam.animate([{ transform: 'scale(0)', opacity: 0, offset: 0 }, { transform: 'scale(.025,.045)', opacity: .9, offset: .15 }, { transform: 'scale(1,.012)', opacity: .9, offset: .35 }, { transform: 'scale(1,.012)', opacity: .9, offset: .45 }, { transform: 'scale(1,1)', opacity: .8, offset: .7 }, { transform: 'scale(1,1)', opacity: 0, offset: 1 }], { duration: 800 });
         const timer = setTimeout(() => overlay.style.background = 'transparent', 560);
         await Promise.race([a.finished.catch(() => { }), new Promise(r => setTimeout(r, 1000))]);
@@ -1522,7 +1517,7 @@ finally {
 // CONFIGURAÇÕES — painel LCD segmentado
 function renderSettings(root) {
     root.replaceChildren();
-    const groups = [['EXIBIÇÃO', [['Texto', 'font', ['P', 'M', 'G', 'GG']], ['Brilho', 'bright', [50, 75, 100]], ['Efeito CRT', 'crtLevel', ['Off', 'Leve', 'Médio', 'Forte']], ['Granulação', 'grain', [false, true]], ['Glitches', 'glitch', [false, true]], ['Animação CRT', 'bootAnimation', [false, true]]]], ['ÁUDIO', [['Volume', 'volume', [0, 30, 60, 100]], ['Inicialização', 'bootSound', [false, true]], ['Interações', 'interaction', [false, true]], ['Notificações', 'notifications', [false, true]]]]];
+    const groups = [['EXIBIÇÃO', [['Texto', 'font', ['P', 'M', 'G', 'GG']], ['Brilho', 'bright', [50, 75, 100]], ['Efeito CRT', 'crtLevel', ['Off', 'Leve', 'Médio', 'Forte']], ['Granulação', 'grain', [false, true]], ['Glitches', 'glitch', [false, true]], ['Animação CRT', 'bootAnimation', [false, true]], ['Animações do sistema', 'systemMotion', [false, true]]]], ['ÁUDIO', [['Volume', 'volume', [0, 30, 60, 100]], ['Inicialização', 'bootSound', [false, true]], ['Interações', 'interaction', [false, true]], ['Notificações', 'notifications', [false, true]]]]];
     for (const [title, rows] of groups) {
         const section = document.createElement('section');
         section.className = 'lcd-group';
@@ -1552,7 +1547,7 @@ function renderSettings(root) {
     actions.className = 'lcd-actions';
     const about = document.createElement('button');
     about.textContent = 'Sobre...';
-    about.onclick = () => { const d = document.createElement('dialog'); d.className = 'lcd-about'; d.innerHTML = '<header class="abouthead"><span>ⓘ SOBRE O SISTEMA</span><button aria-label="Fechar">×</button></header><div class="abouthero"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div><h2>C0P4S</h2><div>Correlation of Patterns for Synthesis</div><small>PERSONAL SYSTEM INTERFACE</small></div></div><div class="aboutsection">01 // IDENTIFICAÇÃO</div><dl><dt>Identificador</dt><dd>C0P4S</dd><dt>Administrador</dt><dd>P3</dd><dt>Estado</dt><dd>Operacional</dd><dt>Interface</dt><dd>V0.7</dd></dl><div class="aboutsection">02 // PROTEÇÃO DO SISTEMA</div><div class="aboutprotect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L21 6V12L18 18L12 22L6 18L3 12V6Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 12L10 15L17 8" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>B.O.T.T.</b><span><i class="aboutblink"></i> ATIVO</span></div><div class="aboutdedication">“Para que nenhuma parte de você se perca.”<small>— P3</small></div><button class="aboutclose">FECHAR</button>'; document.body.append(d); const closeAbout = () => { if (d.dataset.closing)
+    about.onclick = () => { const d = document.createElement('dialog'); d.className = 'lcd-about'; d.innerHTML = '<header class="abouthead"><span>ⓘ SOBRE O SISTEMA</span><button aria-label="Fechar">×</button></header><div class="abouthero"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div><h2>C0P4S</h2><div>Correlation of Patterns for Synthesis</div><small>PERSONAL SYSTEM INTERFACE</small></div></div><div class="aboutsection">01 // IDENTIFICAÇÃO</div><dl><dt>Identificador</dt><dd>C0P4S</dd><dt>Administrador</dt><dd>P3</dd><dt>Estado</dt><dd>Operacional</dd><dt>Interface</dt><dd>V0.8.3</dd></dl><div class="aboutsection">02 // PROTEÇÃO DO SISTEMA</div><div class="aboutprotect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L21 6V12L18 18L12 22L6 18L3 12V6Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 12L10 15L17 8" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>B.O.T.T.</b><span><i class="aboutblink"></i> ATIVO</span></div><div class="aboutdedication">“Para que nenhuma parte de você se perca.”<small>— P3</small></div><button class="aboutclose">FECHAR</button>'; document.body.append(d); const closeAbout = () => { if (d.dataset.closing)
         return; d.dataset.closing = '1'; animateWindow(d, false, () => d.close()); }; d.querySelectorAll('button').forEach(b => b.onclick = closeAbout); d.addEventListener('cancel', e => { e.preventDefault(); closeAbout(); }); d.addEventListener('close', () => d.remove()); d.showModal(); animateWindow(d, true); };
     const reset = document.createElement('button');
     reset.textContent = 'Restaurar padrões';
@@ -1578,7 +1573,7 @@ function interaction(name) { if (prefs.interaction)
 // DESLIGAMENTO — CRT inverso, com opção de religar
 async function shutdown() { if (bootBusy)
     return; bootBusy = true; menu.hidden = true; admin.hidden = true; await Promise.race([unlock().catch(() => { }), new Promise(r => setTimeout(r, 200))]); if (prefs.bootSound)
-    effect('Sleep'); const o = document.createElement('div'); o.id = 'boot'; o.style.background = 'transparent'; o.innerHTML = '<div id="beam"></div>'; document.body.append(o); const beam = o.firstElementChild; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    effect('Sleep'); const o = document.createElement('div'); o.id = 'boot'; o.style.background = 'transparent'; o.innerHTML = '<div id="beam"></div>'; document.body.append(o); const beam = o.firstElementChild; if (prefs.systemMotion) {
     const a = beam.animate([{ transform: 'scale(1)', opacity: .65 }, { transform: 'scale(1,.012)', opacity: .8, offset: .5 }, { transform: 'scale(.025,.045)', opacity: .7, offset: .8 }, { transform: 'scale(0)', opacity: 0 }], { duration: 800 });
     setTimeout(() => o.style.background = '#000', 250);
     await a.finished.catch(() => { });
@@ -2064,7 +2059,7 @@ function modal64(title, message, options = {}) { return new Promise(resolve => {
 } let input; let done = false; let animationTimer;
 const previous = document.activeElement;
 const personal = Boolean(options.p3Category);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = !prefs.systemMotion;
 function close(value) {
     if (done) return;
     done = true;
