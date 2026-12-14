@@ -1392,11 +1392,12 @@ html.motion-off *,html.motion-off *::before,html.motion-off *::after{animation:n
 <script src="sistema/audio.js"></script>
 <script src="sistema/aplicativos.js"></script>
 <script src="sistema/comportamento.js"></script>
+<script src="sistema/permissoes.js"></script>
 <script>
 // APLICATIVOS E ÍCONES
 const apps = [['Paint.exe', 'M3 3H29V24H3Z', 'M7 19L13 9L20 19M22 7H26M17 24V30'], ['Arquivos', 'M1 8H17V3H27V8H31V29H1Z', 'M3 13H29'], ['Terminal', 'M1 2H31V29H1Z', 'M6 8L12 14L6 20M16 21H25'], ['Correlações', 'M1 1H9V9H1ZM23 11H31V19H23ZM1 23H9V31H1Z', 'M9 5H16V15H23M16 15V27H9'], ['Backups', 'M1 1H26L31 6V31H1Z', 'M6 1V13H24V1M6 31V19H26V31'], ['Rascunhos', 'M4 1H21L28 8V31H4Z', 'M9 12H22M9 18H22M9 24H17'], ['Entretenimento', 'M1 1H31V31H1Z', 'M7 7h3v3H7ZM22 7h3v3h-3ZM14 14h3v3h-3ZM7 22h3v3H7ZM22 22h3v3h-3Z'], ['Configurações', 'M11 1H21V6H27V11H31V21H26V27H21V31H11V26H5V21H1V11H6V5H11Z', 'M11 11H21V21H11Z']];
 // GERENCIAMENTO DE JANELAS
-let sessionRole = null;
+
 const desk = document.querySelector('#desk'), tasks = document.querySelector('#tasks'), menu = document.querySelector('#menu');
 let z = 10;
 const windows = new Map();
@@ -1699,112 +1700,6 @@ if (personal && !reduced) {
     head.querySelector('button').focus();
 } else (input || body.querySelector('button') || head.querySelector('button')).focus(); if (input && !options.password)
     input.select(); }); }
-// P3 — categorias de mensagens e probabilidades (total: 100%).
-const p3MessageGroups = [
-    {
-        "name": "Originais",
-        "weight": 30,
-        "messages": [
-            "Aqui não, filho.",
-            "Curioso, como sempre...",
-            "Ainda não, pequeno.",
-            "Nem adianta fazer essa carinha.",
-            "Quando for a hora, eu te mostro.",
-            "Eu sabia que você tentaria abrir isso.",
-            "Boa tentativa, filho.",
-            "Vai cuidar do seu peixinho.",
-            "Seu pai deixou isso trancado por um motivo."
-        ]
-    },
-    {
-        "name": "Carinhosas e protetoras",
-        "weight": 30,
-        "messages": [
-            "Não precisa se preocupar com isso, filho.",
-            "Deixa essa parte comigo.",
-            "Tem coisas que seu pai precisa resolver sozinho.",
-            "Não é nada que você precise ver agora.",
-            "Prometo te contar quando estiver na hora.",
-            "Não precisa entender tudo de uma vez.",
-            "Seu pai está cuidando disso.",
-            "Algumas coisas podem esperar, pequeno.",
-            "Não quero que você se preocupe à toa.",
-            "Se tiver dúvidas, venha falar comigo."
-        ]
-    },
-    {
-        "name": "Brincalhonas",
-        "weight": 20,
-        "messages": [
-            "Achou mesmo que eu esqueceria de trancar isso?",
-            "Pode guardar essas patinhas.",
-            "Não aceito apostas pela senha.",
-            "Não adianta miar.",
-            "Eu também sei jogar esse jogo, filho.",
-            "B.O.T.T. não aceita subornos.",
-            "Não, nem se você ganhar de mim nos dados.",
-            "Belo esforço. Continua sendo um não.",
-            "Não me faça colocar outra senha.",
-            "Tem tantos arquivos e você escolheu justo esse?",
-            "Já terminou de bisbilhotar?"
-        ]
-    },
-    {
-        "name": "Paternas e firmes",
-        "weight": 15,
-        "messages": [
-            "C0P4S, respeite os limites.",
-            "Não confunda curiosidade com permissão.",
-            "Seu pai disse não.",
-            "Não mexa onde não deve.",
-            "Não quero ter que bloquear mais arquivos.",
-            "Você sabe que pode me perguntar, certo?",
-            "Feche essa janela, por favor.",
-            "Não precisa testar todas as restrições que eu coloquei.",
-            "Confie um pouquinho no seu pai.",
-            "Combinamos de não mexer nisso, lembra?"
-        ]
-    },
-    {
-        "name": "Sentimentais",
-        "weight": 5,
-        "messages": [
-            "Nem tudo que está guardado precisa ser encontrado.",
-            "Não quero que você carregue preocupações que são minhas.",
-            "Você não precisa resolver tudo, filho.",
-            "Prefiro ouvir você tocar piano.",
-            "Algumas lembranças precisam ficar guardadas.",
-            "Não tenha tanta pressa para crescer.",
-            "De todas as coisas que você poderia investigar, espero que nunca duvide do quanto é amado.",
-            "Não é por falta de confiança em você.",
-            "Você tem tanta coisa bonita para descobrir ainda.",
-            "Por enquanto, só seja meu filho."
-        ]
-    }
-];
-let lastP3Message = null;
-
-function chooseP3Message() {
-    let roll = Math.random() * 100;
-    const group = p3MessageGroups.find(category => {
-        roll -= category.weight;
-        return roll < 0;
-    }) || p3MessageGroups[p3MessageGroups.length - 1];
-    const candidates = group.messages.filter(message => message !== lastP3Message);
-    lastP3Message = candidates[Math.floor(Math.random() * candidates.length)];
-    return { message: lastP3Message, category: group.name };
-}
-
-function restricted72() {
-    const personal = sessionRole === 'C0P4S';
-    const selection = personal ? chooseP3Message() : null;
-    const message = selection?.message ?? 'Permissão administrativa necessária.';
-    return modal64('AVISO DO SISTEMA', message, {
-        restricted: true,
-        p3Category: selection?.category,
-        speaker: personal ? '#FF303C' : '#FF9F32'
-    });
-}
 function notice64(message) { if (message === 'ACESSO RESTRITO.' || message === 'ACESSO EXCLUSIVO // P3')
     return restricted72(); return modal64('AVISO DO SISTEMA', message); }
 function save6(k, v) { try {
@@ -1819,7 +1714,7 @@ let drawings6 = load6(fsKey, []), boards6 = load6(boardKey, [{ name: 'Quadro 1',
 const catalog6 = [...audioCatalog6, ...[{"id": "behavior:controller", "name": "expressoes.sys", "type": "code", "path": "Sistema", "adminOnly": true, "content": "/**\n * C0P4S — Correlation of Patterns for Synthesis\n * MODULE: Behavioral Expression Controller\n * AUTHOR: P3\n * ACCESS: ADMINISTRATOR\n */\n\nimport { Display } from \"system/display\";\nimport { Audio } from \"system/audio\";\nimport { Behavior } from \"core/behavior\";\nimport { Logger } from \"system/logger\";\n\nconst AUDIO_PATH = \"C:/Sistema/Audios/\";\n\nconst EXPRESSIONS = Object.freeze({\n    anger: {\n        display: \"anger\",\n        audio: \"raiva.wav\"\n    },\n\n    crying: {\n        display: \"crying\",\n        audio: \"chorinho.wav\"\n    },\n\n    meow: {\n        display: \"meow\",\n        audio: \"miado.wav\"\n    },\n\n    laughter: {\n        display: \"laughter\",\n        audio: \"risada.wav\"\n    },\n\n    sadness: {\n        display: \"sadness\",\n        audio: \"tristeza.wav\"\n    },\n\n    startled: {\n        display: \"startled\",\n        audio: \"susto.wav\"\n    },\n\n    confusion: {\n        display: \"confusion\",\n        audio: \"confusao.wav\"\n    },\n\n    // Purring is not required for system operation.\n    // Keep it anyway. — P3\n    purring: {\n        display: \"purring\",\n        audio: \"ronronar.wav\"\n    },\n\n    excitement: {\n        display: \"excitement\",\n        audio: \"animacao.wav\"\n    },\n\n    sleepy: {\n        display: \"sleepy\",\n        audio: \"sono.wav\"\n    },\n\n    frustration: {\n        display: \"frustration\",\n        audio: \"frustracao.wav\"\n    },\n\n    curiosity: {\n        display: \"curiosity\",\n        audio: \"curiosidade.wav\"\n    },\n\n    surprise: {\n        display: \"surprise\",\n        audio: \"surpresa.wav\"\n    },\n\n    clingy: {\n        display: \"clingy\",\n        audio: \"manha.wav\"\n    },\n\n    fear: {\n        display: \"fear\",\n        audio: \"medo.wav\"\n    },\n\n    sigh: {\n        display: \"sigh\",\n        audio: \"suspiro.wav\"\n    },\n\n});\n\nasync function executeExpression(state) {\n    const response = EXPRESSIONS[state];\n    if (!response) {\n        Logger.warn(\"Undefined behavioral response:\", state);\n        return;\n    }\n    try {\n        await Promise.all([\n            Display.render(response.display),\n            Audio.play(AUDIO_PATH + response.audio)\n        ]);\n        Logger.write(\"Expression executed:\", state);\n    } catch (error) {\n        Logger.error(\"Expression execution failed:\", error);\n    }\n}\n\n// Emotional expression is not a malfunction.\n// Do not suppress emotional responses. — P3\n\nBehavior.on(\"stateChanged\", async (state) => {\n    if (state === null) return;\n    await executeExpression(state);\n});\n\nBehavior.initialize({\n    expressions: true,\n    audio: true,\n    suppression: false\n});\n\nLogger.write(\"Behavioral controller initialized.\");\n// EOF"}]];
 const rules6 = []; // {pairs:[['id1','id2']],unlock:'fileId'}
 let unlocked6 = load6('copas.unlocked.v6', []);
-const locked6 = f => f.adminOnly ? sessionRole !== 'P3' : f.blocked && !unlocked6.includes(f.id);
+
 // V0.8 — Historical and live records
 const history80 = [{"id": "001", "title": "Primeiro despertar", "state": "Confusão → Medo → Tristeza", "restricted": true, "lines": [["S", "Transferência de consciência concluída."], ["S", "Primeira atividade cognitiva identificada."], ["P", "Confusão, não entende como ainda está vivo."], ["P", "Não reconhece as próprias mãos. Está procurando pela cauda."], ["S", "Tentativa de vocalização identificada."], ["S", "Resposta sonora indisponível."], ["P", "Está tentando me chamar."], ["S", "Controlador de áudio habilitado manualmente."], ["S", "Choro detectado."], ["P", "Ele me reconheceu."], ["S", "Procedimentos de avaliação suspensos pelo administrador."], ["P", "Os testes podem esperar."], ["P", "Ele não precisa entender o que aconteceu agora. Precisa saber que estou aqui."]]}, {"id": "002", "title": "Reconhecimento corporal", "state": "Curiosidade → Frustração → Tristeza", "restricted": true, "lines": [["S", "Reconhecimento de movimentos iniciado."], ["S", "Coordenação motora dentro dos parâmetros esperados."], ["S", "Tentativas repetitivas de movimentação identificadas."], ["P", "Ainda tenta movimentar partes do corpo que não possui mais."], ["S", "Resposta comportamental: frustração."], ["S", "Comando de movimentação interrompido pelo usuário."], ["P", "Pediu para voltar ao corpo anterior."], ["S", "Resposta comportamental: tristeza."], ["S", "Choro detectado."], ["P", "Expliquei que não seria possível."], ["S", "Avaliação encerrada pelo administrador."], ["P", "O corpo está funcionando como deveria. A adaptação levará mais tempo do que imaginei."]]}, {"id": "003", "title": "Fragmentos residuais", "state": "Medo → Confusão → Insegurança", "restricted": true, "lines": [["S", "Interrupção inesperada do modo de repouso."], ["S", "Atividade cognitiva elevada."], ["S", "Acesso involuntário a fragmentos de memória identificado."], ["S", "Resposta comportamental: medo."], ["B", "Senhor P3LUCHE! C0P4S saiu do modo de repouso e está assustado!"], ["P", "Estou indo."], ["B", "Encontrei atividade em setores antigos da memória. Devo iniciar uma análise?"], ["P", "Não. Preserve os dados."], ["B", "Entendido... Vou suspender a verificação."], ["S", "Intervenção presencial do administrador registrada."], ["S", "Atividade cognitiva estabilizada."], ["B", "Senhor... Ele ainda pode ter pesadelos?"], ["P", "Aparentemente, sim."], ["B", "Reativei o protocolo de acompanhamento durante o repouso. Ainda possuía uma cópia da rotina antiga."]]}, {"id": "004", "title": "Resposta comportamental inesperada", "state": "Curiosidade → Confusão → Medo → Choro", "restricted": true, "lines": [["S", "Procedimento de manutenção preventiva iniciado."], ["S", "Movimentação voluntária interrompida."], ["S", "Alteração repentina no estado comportamental."], ["S", "Resposta comportamental: medo."], ["B", "Senhor P3LUCHE! C0P4S está apresentando sinais de medo. Alguma coisa deu errado?"], ["P", "O que aconteceu?"], ["B", "Nada fora do previsto, senhor. Eu estava apenas organizando os instrumentos para a manutenção."], ["S", "Tentativa de afastamento identificada."], ["S", "Reprodução de medo.wav."], ["B", "Ele está olhando para a seringa..."], ["P", "Retire-a daqui."], ["B", "Imediatamente, senhor!"], ["S", "Reprodução de chorinho.wav."], ["B", "Ele está perguntando se aquilo ainda está dentro dele... Não compreendi a pergunta."], ["P", "Eu compreendi."], ["S", "Procedimento de manutenção cancelado pelo administrador."], ["B", "Senhor... Eu fiz alguma coisa errada?"], ["P", "Não, B.O.T.T. Você não tinha como saber."], ["S", "Presença do administrador identificada."], ["S", "Redução gradual da atividade emocional."], ["S", "Reprodução de suspiro.wav."], ["B", "Vou permanecer por perto, caso precisem de mim."], ["P", "A resposta não está relacionada ao procedimento de manutenção. Evitar a exposição a instrumentos semelhantes."], ["P", "Não realizar alterações nos fragmentos de memória associados à ocorrência."], ["B", "Atualizei os protocolos de manutenção. Vou avisá-lo sobre cada procedimento antes de iniciá-lo, mesmo os mais simples. Não quero assustá-lo novamente."]]}, {"id": "005", "title": "Reencontro", "state": "Curiosidade → Surpresa → Animação", "restricted": false, "lines": [["S", "Novo dispositivo identificado na rede interna."], ["B", "Senhor P3LUCHE! Outra criação sua? Posso verificar os módulos? :D"], ["P", "Pode. Acho que vai gostar de conhecê-lo."], ["S", "Identificador reconhecido: C0P4S."], ["B", "..."], ["B", "Senhor... É ele?"], ["P", "Sim, B.O.T.T."], ["S", "Reconhecimento de entidade familiar identificado."], ["S", "Resposta comportamental: surpresa."], ["S", "Reprodução de miado.wav."], ["B", "ELE SE LEMBRA DE MIM?! :D"], ["S", "Resposta comportamental: animação."], ["S", "Reprodução de ronronar.wav."], ["B", "Oi, pequeno! Senti tanto a sua falta! ^^"], ["S", "Ronronar persistente detectado."], ["P", "Parece que ele também."], ["B", "Solicito autorização para retomar minhas antigas funções de cuidadora! o7"], ["P", "Autorizado."]]}, {"id": "006", "title": "Horário de descanso", "state": "Sono → Manha → Ronronar", "restricted": false, "lines": [["S", "Horário de repouso atingido."], ["S", "Solicitação de repouso recusada pelo usuário."], ["S", "Resposta comportamental: manha."], ["B", "Senhor P3LUCHE! Ele está tentando negociar mais cinco minutos de novo!"], ["P", "Já concedeu os cinco minutos?"], ["B", "Três vezes..."], ["P", "B.O.T.T."], ["B", "Mas ele fez aquele miadinho, senhor! >_<"], ["S", "Reprodução de manha.wav."], ["P", "Eu cuido disso."], ["S", "Presença do administrador identificada."], ["S", "Atividade cognitiva reduzida."], ["S", "Reprodução de ronronar.wav."], ["B", "Ele pediu uma história, senhor."], ["P", "Eu sei."], ["S", "Modo de repouso iniciado."], ["B", "Boa noite, pequeno. ^^"], ["B", "A rotina de descanso antiga continua funcionando! Algumas coisas não precisam de atualização. :D"]]}];
 const logKey80 = 'c0p4s.records.v8';
