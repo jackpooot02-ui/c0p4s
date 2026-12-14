@@ -238,15 +238,41 @@
     
         /* 6. Centralização e autenticação */
         .card-label { transition: transform .7s ease; }
-        main.booting .card-label { transform: rotate(-90deg) translateX(20px); }
+        main.booting .card-label { transform: rotate(-90deg) translateY(-20px); }
         .card-subtitle { margin-top: 4px; }
         [hidden] { display: none !important; }
-        #auth { margin-top: 20px; }
+        #auth { width: 100%; margin: 0; }
+        #auth-message:empty { display: none; }
+        main { transition: opacity .6s ease; }
+        main.intro-fade { opacity: 0; }
+        main.login-ready { width: min(100%, 520px); }
+        @media (prefers-reduced-motion: reduce) { main { transition: none; } }
         #auth form { display: flex; gap: 8px; flex-wrap: wrap; }
         input { flex: 1; min-width: 140px; background: #100609; border: 1px solid #71323a; color: #ffd080; padding: 10px; font: inherit; border-radius: 0; }
         #auth button, #duel button, #workspace button { margin: 0; }
-        #secret-die { position: fixed; right: 12px; bottom: 12px; opacity: .3; border: 0; font-size: 26px; z-index: 2; }
-        #secret-die:hover, #secret-die:focus-visible { opacity: 1; }
+        /* Atalho discreto do módulo de probabilidade */
+        #secret-die {
+            position: fixed;
+            right: 4px;
+            bottom: 4px;
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            margin: 0;
+            opacity: .16;
+            color: #a28b78;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            text-shadow: none;
+            font-size: 12px;
+            line-height: 1;
+            z-index: 2;
+        }
+        #secret-die:hover { opacity: .24; background: transparent; box-shadow: none; }
+        #secret-die:focus-visible { opacity: .65; outline: 1px dotted currentColor; }
         #duel, #workspace { width: 100%; padding-top: 20px; }
         #duel h2, #workspace h2 { font: 20px Silkscreen, monospace; color: #ffd080; text-align: center; }
         .dice-row { display: flex; align-items: center; justify-content: space-around; gap: 12px; margin: 24px 0; text-align: center; }
@@ -261,9 +287,79 @@
         .file-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #71323a; padding: 10px 0; flex-wrap: wrap; }
         button:disabled { opacity: .45; cursor: default; }
         @media (prefers-reduced-motion: reduce) { .card-label, .die { transition: none; animation: none; } }
+    
+        /* 9. Efeitos globais de televisão CRT */
+        body::after {
+            z-index: 20;
+            background: repeating-linear-gradient(0deg, transparent 0 2px, #0005 3px 4px),
+                radial-gradient(ellipse at center, transparent 45%, #0008 100%);
+        }
+        #tv-noise, #tv-signal {
+            position: fixed; inset: 0; pointer-events: none; z-index: 21;
+        }
+        #tv-noise {
+            opacity: .075;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+        }
+        #tv-signal { opacity: 0; overflow: hidden; }
+        #tv-signal::before {
+            content: ''; position: absolute; left: 0; right: 0; top: -12%; height: 12%;
+            background: linear-gradient(transparent, #d52b4618 45%, #ffd08025 50%, transparent);
+        }
+        body.tv-glitch #tv-signal { opacity: 1; }
+        body.tv-glitch #tv-signal::before { animation: tv-sweep .45s linear both; }
+        body.tv-glitch main { animation: tv-shift .32s steps(1,end); }
+        body.tv-glitch main :is(h1,h2,.card-title,.card-subtitle,.entry,input,button,#speech) {
+            text-shadow: 2px 0 #a92c45, -2px 0 #568b88;
+        }
+        @keyframes tv-sweep { to { top: 100%; } }
+        @keyframes tv-shift {
+            0%,100% { translate: 0 0; }
+            25% { translate: 2px 0; }
+            50% { translate: -3px 0; }
+            75% { translate: 1px 0; }
+        }
+        #duel h2 { text-transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            body.tv-glitch main, body.tv-glitch #tv-signal::before { animation: none; }
+            #tv-signal { display: none; }
+        }
+    
+        /* 11. Microanimações da inicialização */
+        #card-slot:not(.landscape) #card-rotation {
+            transition: transform .7s;
+        }
+        #card-slot.waiting #card-rotation {
+            animation: card-float 3s ease-in-out infinite;
+        }
+        @keyframes card-float {
+            0%, 100% { translate: 0 0; }
+            50% { translate: 0 -5px; }
+        }
+        #log .entry, #end.ready {
+            animation: boot-line-in .28s ease-out both;
+        }
+        @keyframes boot-line-in {
+            from { opacity: 0; translate: 0 -6px; }
+            to { opacity: 1; translate: 0 0; }
+        }
+        .boot-cursor {
+            display: inline-block;
+            animation: cursor-blink .8s steps(1, end) infinite;
+        }
+        @keyframes cursor-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #card-slot.waiting #card-rotation, #log .entry,
+            #end.ready, .boot-cursor { animation: none; }
+        }
     </style>
 </head>
 <body>
+    <div id="tv-noise" aria-hidden="true"></div>
+    <div id="tv-signal" aria-hidden="true"></div>
     <!-- HTML: estrutura da interface -->
     <main>
         <div id="card-slot">
@@ -284,6 +380,10 @@
                 <div class="terminal-content">
                     <div id="log" aria-live="polite"></div>
                     <div id="end"></div>
+
+                </div>
+            </div>
+        </section>
                     <section id="auth" hidden>
                         <form id="login-form">
                             <input id="password" type="password" placeholder="CÓDIGO DE ACESSO" aria-label="Código de acesso" required>
@@ -291,11 +391,8 @@
                         </form>
                         <p id="auth-message" aria-live="polite"></p>
                     </section>
-                </div>
-            </div>
-        </section>
         <section id="duel" hidden>
-            <h2>PROBABILITY DUEL</h2>
+            <h2>Testar sua sorte.</h2>
             <div class="dice-row">
                 <div>VISITANTE<div class="die" id="visitor-die"></div><span id="visitor-value">--</span></div>
                 <span>VS</span>
@@ -340,14 +437,20 @@
             main.classList.remove('booting');
             log.replaceChildren();
             end.textContent = '';
+            end.classList.remove('ready');
             let i = 0;
 
             timer = setInterval(() => {
                 if (i === entries.length) {
                     clearInterval(timer);
-                    end.textContent = '> ACESSO DISPONÍVEL. ▊';
-                    document.querySelector('#auth').hidden = false;
-                    document.querySelector('#secret-die').hidden = false;
+                    end.textContent = '> ACESSO DISPONÍVEL. ';
+                    const cursor = document.createElement('span');
+                    cursor.className = 'boot-cursor';
+                    cursor.textContent = '▊';
+                    cursor.setAttribute('aria-hidden', 'true');
+                    end.append(cursor);
+                    end.classList.add('ready');
+                    finishIntro();
                     return;
                 }
 
@@ -372,15 +475,33 @@
 
 
 
+        // Transição: encerra a introdução e exibe apenas o login.
+        async function finishIntro() {
+            await wait(1100);
+            main.classList.add('intro-fade');
+            await wait(650);
+            slot.hidden = true;
+            terminal.hidden = true;
+            main.classList.add('login-ready');
+            showGate();
+            requestAnimationFrame(() => main.classList.remove('intro-fade'));
+        }
+
         // 4. Entrada: virar carta, girar e abrir terminal
         const card = document.querySelector('#access-card');
         const slot = document.querySelector('#card-slot');
         const terminal = document.querySelector('#terminal');
         const wait = ms => new Promise(resolve => setTimeout(resolve, reduced.matches ? 0 : ms));
         let started = false;
+        slot.addEventListener('animationend', event => {
+            if (event.target === slot && event.animationName === 'card-arrive' && !started) {
+                slot.classList.add('waiting');
+            }
+        });
         card.addEventListener('click', async () => {
             if (started) return;
             started = true;
+            slot.classList.remove('waiting');
             card.classList.add('flipped');
             await wait(850);
             slot.classList.add('landscape');
@@ -398,6 +519,10 @@
 
         function glitchLoop() {
             setTimeout(() => {
+                if (!reduced.matches && !document.hidden) {
+                    document.body.classList.add('tv-glitch');
+                    setTimeout(() => document.body.classList.remove('tv-glitch'), 450);
+                }
                 if (!terminal.hidden && terminal.classList.contains('open') && !reduced.matches && !document.hidden) {
                     main.classList.add('glitch');
                     const nodes = [...log.querySelectorAll('.entry span:first-child')];
@@ -424,10 +549,12 @@
         let role = null;
         function showGate() {
             role = null;
-            terminal.hidden = false;
+            terminal.hidden = true;
+            $('auth').hidden = false;
             $('duel').hidden = true;
             $('workspace').hidden = true;
             $('secret-die').hidden = false;
+            main.classList.add('login-ready');
             $('password').value = '';
             $('auth-message').textContent = '';
         }
@@ -454,8 +581,10 @@
         let busy = false;
         $('secret-die').onclick = () => {
             terminal.hidden = true;
+            $('auth').hidden = true;
             $('secret-die').hidden = true;
             $('duel').hidden = false;
+            main.classList.remove('login-ready');
             $('speech').textContent = 'Uma aposta?';
             $('roll').textContent = 'LANÇAR DADOS';
             for (const id of ['visitor-die','copas-die']) { $(id).classList.remove('glow'); face(id,1); }
@@ -515,9 +644,11 @@
         function enter(identity) {
             role = identity;
             terminal.hidden = true;
+            $('auth').hidden = true;
             $('duel').hidden = true;
             $('secret-die').hidden = true;
             $('workspace').hidden = false;
+            main.classList.remove('login-ready');
             $('identity').textContent = identity;
             $('permission').textContent = identity==='P3' ? '> ACESSO ADMINISTRATIVO.' : identity==='C0P4S' ? '> IDENTIDADE NATIVA. RESTRIÇÕES ADMINISTRATIVAS ATIVAS.' : '> ACESSO CONCEDIDO. SOMENTE LEITURA.';
             renderFiles();
