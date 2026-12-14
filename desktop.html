@@ -1547,7 +1547,7 @@ function renderSettings(root) {
     actions.className = 'lcd-actions';
     const about = document.createElement('button');
     about.textContent = 'Sobre...';
-    about.onclick = () => { const d = document.createElement('dialog'); d.className = 'lcd-about'; d.innerHTML = '<header class="abouthead"><span>ⓘ SOBRE O SISTEMA</span><button aria-label="Fechar">×</button></header><div class="abouthero"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div><h2>C0P4S</h2><div>Correlation of Patterns for Synthesis</div><small>PERSONAL SYSTEM INTERFACE</small></div></div><div class="aboutsection">01 // IDENTIFICAÇÃO</div><dl><dt>Identificador</dt><dd>C0P4S</dd><dt>Administrador</dt><dd>P3</dd><dt>Estado</dt><dd>Operacional</dd><dt>Interface</dt><dd>V0.8.3</dd></dl><div class="aboutsection">02 // PROTEÇÃO DO SISTEMA</div><div class="aboutprotect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L21 6V12L18 18L12 22L6 18L3 12V6Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 12L10 15L17 8" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>B.O.T.T.</b><span><i class="aboutblink"></i> ATIVO</span></div><div class="aboutdedication">“Para que nenhuma parte de você se perca.”<small>— P3</small></div><button class="aboutclose">FECHAR</button>'; document.body.append(d); const closeAbout = () => { if (d.dataset.closing)
+    about.onclick = () => { const d = document.createElement('dialog'); d.className = 'lcd-about'; d.innerHTML = '<header class="abouthead"><span>ⓘ SOBRE O SISTEMA</span><button aria-label="Fechar">×</button></header><div class="abouthero"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div><h2>C0P4S</h2><div>Correlation of Patterns for Synthesis</div><small>PERSONAL SYSTEM INTERFACE</small></div></div><div class="aboutsection">01 // IDENTIFICAÇÃO</div><dl><dt>Identificador</dt><dd>C0P4S</dd><dt>Administrador</dt><dd>P3</dd><dt>Estado</dt><dd>Operacional</dd><dt>Interface</dt><dd>V0.8.4</dd></dl><div class="aboutsection">02 // PROTEÇÃO DO SISTEMA</div><div class="aboutprotect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L21 6V12L18 18L12 22L6 18L3 12V6Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 12L10 15L17 8" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>B.O.T.T.</b><span><i class="aboutblink"></i> ATIVO</span></div><div class="aboutdedication">“Para que nenhuma parte de você se perca.”<small>— P3</small></div><button class="aboutclose">FECHAR</button>'; document.body.append(d); const closeAbout = () => { if (d.dataset.closing)
         return; d.dataset.closing = '1'; animateWindow(d, false, () => d.close()); }; d.querySelectorAll('button').forEach(b => b.onclick = closeAbout); d.addEventListener('cancel', e => { e.preventDefault(); closeAbout(); }); d.addEventListener('close', () => d.remove()); d.showModal(); animateWindow(d, true); };
     const reset = document.createElement('button');
     reset.textContent = 'Restaurar padrões';
@@ -1658,7 +1658,7 @@ const saveLocal = (k, v) => { try {
 catch { } };
 let chips = readLocal('c0p4s.chips', 777);
 const records = readLocal('c0p4s.records', {});
-function money(n) { chips += n; saveLocal('c0p4s.chips', chips); document.querySelectorAll('.chipbalance').forEach(e => e.textContent = '◆ ' + chips); }
+function money(n) { if(n>0)record80('Recompensa recebida: '+n+' fichas.'); chips += n; saveLocal('c0p4s.chips', chips); document.querySelectorAll('.chipbalance').forEach(e => e.textContent = '◆ ' + chips); }
 function record(k, v) { records[k] = Math.max(records[k] || 0, v); saveLocal('c0p4s.records', records); }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) {
     let j = Math.floor(Math.random() * (i + 1));
@@ -2546,6 +2546,7 @@ function record80(message, origin='S') {
     live80=live80.slice(-2000);
     try { localStorage.setItem(logKey80,JSON.stringify(live80)); } catch(e) {}
     document.dispatchEvent(new Event('records80'));
+    observe84(message,origin);
 }
 function line80(root, origin, message) {
     const row=el6(root,'div','line80','['+names80[origin]+'] '+message);
@@ -2614,25 +2615,33 @@ function window82(root, width, height) {
     w.style.left=Math.max(0,(desk.clientWidth-w.offsetWidth)/2)+'px'; w.style.top=Math.max(0,(desk.clientHeight-w.offsetHeight)/2)+'px';
     root.replaceChildren(); root.classList.add('console82'); return w;
 }
-function status80(root) {
-    window82(root,680,580);
-    const head=el6(root,'div','head82'); const title=el6(head,'div'); el6(title,'div','title82','C0P4S // STATUS'); el6(title,'small','','CONSOLE DE DIAGNÓSTICO');
-    const right=el6(head,'div','right82'); el6(right,'div','live82','MONITORAMENTO ATIVO'); const clock=el6(right,'small');
-    const grid=el6(root,'div','grid82');
-    for(const [label,value,desc,color,segments] of [
-        ['01 // INTEGRIDADE DA MEMÓRIA','SEM MEDIÇÃO','Medição ainda indisponível.','#e5b16b',0],
-        ['02 // ESTADO DO SISTEMA','OPERACIONAL','Interface em execução.','#e5b16b',12],
-        ['03 // ESTADO COMPORTAMENTAL','Não monitorado','Controlador ainda não conectado.','#d43b54',0],
-        ['04 // PROTEÇÃO','B.O.T.T.','ATIVA','#ff9f32',12]]) {
-        const card=el6(grid,'div','metric82'); el6(card,'small','',label); const val=el6(card,'div','value82',value); val.style.color=color;
-        const meter=el6(card,'div','meter82'); for(let i=0;i<12;i++){const bit=el6(meter,'i');bit.style.background=i<segments?color:'#48202d';} el6(card,'small','desc82',desc);
-    }
-    const section=el6(root,'div','section82'); el6(section,'span','','REGISTROS RECENTES'); const count=el6(section,'span');
-    const body=el6(root,'div','logs82');
-    function update(){if(!root.isConnected){document.removeEventListener('records80',update);return;}body.replaceChildren();const rows=live80.slice(-30).reverse();count.textContent=rows.length+' EVENTOS';for(const r of rows){const row=el6(body,'div','event82');el6(row,'small','',r.time);const msg=el6(row,'span','','['+(names80[r.origin]||'SISTEMA')+'] '+r.message);msg.style.color=colors80[r.origin]||'#e5b16b';}}
-    document.addEventListener('records80',update); update();
-    const foot=el6(root,'div','foot82');el6(foot,'span','','FONTE: REGISTROS.LOG');el6(foot,'span','live82','AO VIVO');
-    function tick(){clock.textContent=new Date().toLocaleTimeString('pt-BR');} tick();const timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);document.removeEventListener('records80',update);return;}tick();},1000);
+// V0.8.4 — Estado narrativo compartilhado, independente da janela STATUS.
+const monitor84={memory:100,critical:0,emotion:'Curiosidade',intensity:7,until:0,activity:0,protectionUntil:0,processes:new Map(),samples:Array(40).fill(12),phase:0};
+function pulse84(name,duration=1800){monitor84.processes.set(name,Date.now()+duration);monitor84.activity=Math.min(1,monitor84.activity+.45);}
+function emotion84(name,intensity,audio){if(sessionRole!=='C0P4S')return;monitor84.emotion=name;monitor84.intensity=intensity;monitor84.until=Date.now()+8500;record80('Estado comportamental: '+name+'.','C');if(audio){const f=catalog6.find(x=>x.name===audio+'.wav');if(f&&prefs.interaction){const a=new Audio(f.src);a.volume=.25;a.play().then(()=>record80('Expressão: '+f.name)).catch(()=>{});}}}
+function observe84(message,origin){if(origin==='C')return;if(message.startsWith('Permissão de acesso negada:')){pulse84('permissions.sys',3500);monitor84.protectionUntil=Date.now()+3500;emotion84('Frustração',9,'frustracao');}else if(message.startsWith('Arquivo consultado:')){pulse84('files.sys');if(sessionRole==='C0P4S'&&monitor84.emotion==='Curiosidade')monitor84.intensity=9;}else if(message.startsWith('Aplicativo aberto:')){pulse84('interface.sys');}else if(message.startsWith('Sessão iniciada:')){pulse84('session.sys');}else if(message.startsWith('Expressão:')){pulse84('expressoes.sys');}else if(message.startsWith('Recompensa recebida:')){pulse84('rewards.sys');emotion84('Animação',11,'animacao');}}
+setInterval(()=>{const m=monitor84,now=Date.now();for(const [n,t] of m.processes)if(t<=now)m.processes.delete(n);if(m.until&&now>=m.until){m.until=0;m.emotion='Curiosidade';m.intensity=7;if(sessionRole==='C0P4S')record80('Estado comportamental: Curiosidade.','C');}m.activity*=.86;m.phase+=.35;m.samples.push(10+Math.abs(Math.sin(m.phase*2.1))*8+m.activity*36);m.samples.shift();},300);
+function status80(root){
+ const w=window82(root,820,620);root.classList.add('status84');
+ const pin=document.createElement('button');pin.textContent='◇';pin.title='Fixar janela';pin.setAttribute('aria-label','Fixar janela');pin.onclick=()=>{const on=w.classList.toggle('pinned');pin.textContent=on?'◆':'◇';pin.setAttribute('aria-pressed',String(on));};w.querySelector('.bar').insertBefore(pin,w.querySelector('.bar button'));
+ const head=el6(root,'div','head82');const title=el6(head,'div');el6(title,'div','title82','C0P4S // STATUS');el6(title,'small','','CONSOLE DE DIAGNÓSTICO');const right=el6(head,'div','right82');el6(right,'div','live82','MONITORAMENTO ATIVO');const clock=el6(right,'small');
+ const layout=el6(root,'div','layout84'),left=el6(layout,'div','left84'),logs=el6(layout,'div','right84'),grid=el6(left,'div','cards84');
+ const card=(label)=>{const c=el6(grid,'div','card84');el6(c,'small','',label);return c;};
+ const mem=card('01 // INTEGRIDADE DA MEMÓRIA');const ring=el6(mem,'div');const memdesc=el6(mem,'p','center84');
+ const cog=card('02 // ATIVIDADE COGNITIVA');const wave=el6(cog,'div');el6(cog,'p','center84','● ATIVA');
+ const beh=card('03 // COMPORTAMENTO');const emotion=el6(beh,'div','value82');emotion.style.color='#d43b54';const meter=el6(beh,'div','meter82');const bits=Array.from({length:12},()=>el6(meter,'i'));el6(beh,'p','','Expressões habilitadas.');el6(beh,'p','','Supressão desabilitada.');
+ const prot=card('04 // PROTEÇÃO');const pv=el6(prot,'div','value82 protect84');pv.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2L21 6V12L18 18L12 22L6 18L3 12V6Z M7 12L10 15L17 8" fill="none" stroke="currentColor" stroke-width="2"/></svg> B.O.T.T.';const pm=el6(prot,'div','meter82');for(let i=0;i<12;i++)el6(pm,'i').style.background='#ff9f32';const ps=el6(prot,'p','protect84'),pd=el6(prot,'p');
+ const details=el6(left,'details','process84'),summary=el6(details,'summary');el6(summary,'b','','PROCESSOS DO SISTEMA');const total=el6(summary,'small');const procs=el6(details,'div');
+ const core=el6(left,'div','core84');el6(core,'small','','ATIVIDADE DO NÚCLEO');const bars=el6(core,'div');const cf=el6(core,'div','corefoot84'),fail=el6(cf,'span'),stable=el6(cf,'span');
+ el6(logs,'h4','','REGISTROS RECENTES');const count=el6(logs,'div','live82');const rows=el6(logs,'div');const foot=el6(root,'div','foot82');el6(foot,'span','','FONTE: REGISTROS.LOG');el6(foot,'span','live82','AO VIVO');
+ function updateLogs(){if(!root.isConnected)return;const data=live80.slice(-30).reverse();count.textContent='AO VIVO // '+data.length;rows.replaceChildren();for(const r of data){const row=el6(rows,'div','logrow84');el6(row,'small','',r.time);const color=colors80[r.origin]||'#e5b16b';el6(row,'b','',names80[r.origin]||'SISTEMA').style.color=color;el6(row,'div','',r.message).style.color=color;}}
+ document.addEventListener('records80',updateLogs);updateLogs();
+ let previous='';function render(){const m=monitor84;clock.textContent=new Date().toLocaleTimeString('pt-BR');const ticks=Array.from({length:48},(_,i)=>{const a=i*Math.PI/24;return `<line x1="${75+53*Math.cos(a)}" y1="${75+53*Math.sin(a)}" x2="${75+63*Math.cos(a)}" y2="${75+63*Math.sin(a)}" stroke="${i<48*m.memory/100?'#e5b16b':'#48202d'}" stroke-width="3.5"/>`;}).join('');ring.innerHTML=`<svg viewBox="0 0 150 150">${ticks}<circle cx="75" cy="75" r="45" fill="none" stroke="#67303d"/><text x="75" y="79" text-anchor="middle" fill="#e5b16b" font-size="28" font-family="monospace">${m.memory}%</text><text x="75" y="94" text-anchor="middle" fill="#986b78" font-size="8">${m.memory===100?'PRESERVADA':'ALTERADA'}</text></svg>`;memdesc.textContent=m.memory===100?'Nenhuma perda.':'Alteração detectada.';
+ const lines=Array.from({length:11},(_,i)=>`<path d="M${i*15} 0V140 M0 ${i*14}H150" stroke="#48202d" stroke-width=".6"/>`).join('');const points=Array.from({length:76},(_,i)=>`${i*2},${70+Math.sin(i*.65+m.phase*3)*Math.pow(Math.abs(Math.sin(i*.12+m.phase)),4)*(12+m.activity*44)}`).join(' ');wave.innerHTML=`<svg viewBox="0 0 150 140">${lines}<polyline points="${points}" stroke="#d43b54" stroke-width="1.8" fill="none"/></svg>`;
+ emotion.textContent=m.emotion;bits.forEach((b,i)=>b.style.background=i<m.intensity?'#d43b54':'#48202d');const checking=Date.now()<m.protectionUntil;ps.textContent=checking?'● VERIFICANDO':'● OPERACIONAL';pd.textContent=checking?'Verificando autorização.':'Nenhuma ameaça detectada.';
+ const list=[['core.sys','ATIVO'],['memory.sys','ATIVO'],['behavior.sys','ATIVO'],['expressoes.sys','ATIVO'],['B.O.T.T.','ATIVO'],['backup.sys','ESPERA'],...Array.from(m.processes.keys()).filter(n=>n!=='expressoes.sys').map(n=>[n,'ATIVO'])];total.textContent=String(list.length-1).padStart(2,'0')+' ativos // 01 em espera';const key=JSON.stringify(list);if(key!==previous){previous=key;procs.replaceChildren();for(const [n,state] of list){const row=el6(procs,'div','procrow84');el6(row,'span','',n);el6(row,'span','','● '+state).style.color=n==='B.O.T.T.'?'#ff9f32':state==='ESPERA'?'#986b78':'#e5b16b';}}
+ bars.innerHTML=`<svg viewBox="0 0 240 65">${m.samples.map((v,i)=>`<rect x="${i*6}" y="${65-v}" width="4" height="${v}" fill="#d43b54"/>`).join('')}</svg>`;fail.textContent=String(m.critical).padStart(2,'0')+' FALHAS CRÍTICAS';stable.textContent=m.critical?'● INSTÁVEL':'● ESTÁVEL';}
+ render();const timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);document.removeEventListener('records80',updateLogs);return;}if(!w.hidden)render();},300);
 }
 function terminal80(root) {
     window82(root,620,420);
@@ -2640,7 +2649,7 @@ function terminal80(root) {
     const banner=el6(screen,'div'); const ascii=el6(banner,'pre','ascii82');
     const glyphs=[['███','█  ','█  ','█  ','███'],['███','█ █','█ █','█ █','███'],['███','█ █','███','█  ','█  '],['█ █','█ █','███','  █','  █'],['███','█  ','███','  █','███']];
     ascii.textContent=Array.from({length:5},(_,i)=>glyphs.map(g=>g[i]).join('  ')).join('\n');
-    el6(banner,'div','muted82','Correlation of Patterns for Synthesis'); el6(banner,'div','intro82','C0P4S SYSTEM TERMINAL [V0.8.2]'); el6(banner,'div','muted82','Sessão local estabelecida.'); const greeting=el6(banner,'div','','[B.O.T.T.] Tudo pronto por aqui! :D');greeting.style.color='#ff9f32';
+    el6(banner,'div','muted82','Correlation of Patterns for Synthesis'); el6(banner,'div','intro82','C0P4S SYSTEM TERMINAL [V0.8.4]'); el6(banner,'div','muted82','Sessão local estabelecida.'); const greeting=el6(banner,'div','','[B.O.T.T.] Tudo pronto por aqui! :D');greeting.style.color='#ff9f32';
     const out=el6(screen,'div','output82'); const form=el6(screen,'form','prompt82');el6(form,'span','','C:/>');const input=el6(form,'input');input.placeholder='Digite /help';input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label','Comando');el6(form,'span','cursor82','█');
     const foot=el6(root,'div','foot82');el6(foot,'span','','SESSÃO: '+(sessionRole||'LOCAL'));el6(foot,'span','live82','OPERACIONAL');
     let history=[],pos=0;
