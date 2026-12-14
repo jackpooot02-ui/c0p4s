@@ -184,7 +184,7 @@
         }
         .card-face {
             position: absolute; inset: 0; display: grid; place-items: center;
-            border: 2px solid #c88d51; border-radius: 9px;
+            border: 2px solid #c88d51; border-radius: 0;
             backface-visibility: hidden; color: #ffd080;
             box-shadow: 0 0 24px #9e203344;
         }
@@ -197,8 +197,9 @@
         /* Título e subtítulo na face da carta */
         .card-label { position: absolute; width: 200px; text-align: center; transform: rotate(-90deg); }
         .card-title { display: block; font-family: Silkscreen, monospace; font-size: 29px; }
-        .card-subtitle { display: block; font-size: 9px; line-height: 1.5; margin-top: 8px; color: #d52b46; }
-        #access-card.flipped .card-subtitle { animation: subtitle-reveal .6s .35s both; }
+        .card-subtitle { display: block; position: absolute; top: 100%; left: 0; width: 100%; font-size: 9px; line-height: 1.5; margin-top: 8px; color: #d52b46; }
+        .card-subtitle { visibility: hidden; }
+        main.booting .card-subtitle { visibility: visible; animation: subtitle-reveal .6s both; }
         @keyframes subtitle-reveal { from { opacity: 0; } to { opacity: 1; } }
         #access-card.flipped { transform: rotateY(180deg); }
         #card-slot.landscape { width: 220px; height: 150px; }
@@ -209,13 +210,30 @@
         }
         #terminal.open { grid-template-rows: 1fr; opacity: 1; }
         .terminal-inner { overflow: hidden; min-height: 0; }
-        .terminal-content { border: 1px solid #71323a; padding: 16px; background: #100609; }
+        /* Painel único: a carta permanece dentro da moldura. */
+        main { padding: 18px; border: 1px solid transparent; }
+        main::before {
+            content: ''; position: absolute; inset: 0; z-index: -1;
+            border: 1px solid #71323a; background: #100609;
+            opacity: 0; transition: opacity .6s;
+        }
+        main { isolation: isolate; }
+        main.panel-open::before { opacity: 1; }
+        .terminal-content { padding: 18px 0 0; }
+        #card-slot { flex-shrink: 0; }
+        .card-title { line-height: 1.2; }
+        @media (max-width: 420px) {
+            body { padding: 8px; }
+            main { padding: 10px; }
+            .state { min-width: 0; }
+            .entry { gap: 4px; }
+        }
         @keyframes card-arrive {
             from { transform: translateX(100vw) rotate(15deg); opacity: 0; }
             to { transform: translateX(0); opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
-            #card-slot, #card-rotation, #access-card, #terminal, #access-card.flipped .card-subtitle { animation: none; transition: none; }
+            #card-slot, #card-rotation, #access-card, #terminal, main.booting .card-subtitle, main::before { animation: none; transition: none; }
         }
     </style>
 </head>
@@ -269,6 +287,7 @@
         // 3. Sequência de inicialização (320 ms por registro)
         function boot() {
             clearInterval(timer);
+            main.classList.remove('booting');
             log.replaceChildren();
             end.textContent = '';
             let i = 0;
@@ -294,6 +313,7 @@
 
                 row.append(a, b, c);
                 log.append(row);
+                if (i === 0) main.classList.add('booting');
                 i++;
             }, 320);
         }
@@ -313,6 +333,7 @@
             await wait(850);
             slot.classList.add('landscape');
             await wait(750);
+            main.classList.add('panel-open');
             terminal.classList.add('open');
             await wait(950);
             terminal.inert = false;
