@@ -637,6 +637,22 @@
         };
        
 let enteringDesktop = false;
+let skipDesktopIntro = false;
+let releaseIntroWait = null;
+function introWait(ms) {
+    if (skipDesktopIntro) return Promise.resolve();
+    return new Promise(resolve => {
+        const finish = () => { clearTimeout(timer); releaseIntroWait = null; resolve(); };
+        const timer = setTimeout(finish, ms);
+        releaseIntroWait = finish;
+    });
+}
+window.addEventListener('keydown', event => {
+    if (event.key !== ';' || !enteringDesktop || !desktopFrame.hidden) return;
+    event.preventDefault();
+    skipDesktopIntro = true;
+    if (releaseIntroWait) releaseIntroWait();
+});
 
 async function enter(identity) {
     if (enteringDesktop) return;
@@ -653,11 +669,11 @@ async function enter(identity) {
     $('auth-message').textContent = '> ACESSO AUTORIZADO.';
 
     // Tempo de confirmação
-    await wait(1200);
+    await introWait(1200);
 
     // Desaparecimento gradual
     main.classList.add('intro-fade');
-    await wait(600);
+    await introWait(600);
 
     // Ocultar sistema de acesso
     terminal.hidden = true;
@@ -668,11 +684,11 @@ async function enter(identity) {
     main.hidden = true;
 
     // Intervalo escuro
-    await wait(1000);
+    await introWait(1000);
 
     // Inicialização do desktop
     desktopFrame.hidden = false;
-    desktopFrame.contentWindow.startCopasDesktop(identity);
+    desktopFrame.contentWindow.startCopasDesktop(identity, skipDesktopIntro);
     desktopFrame.focus();
 }
 
