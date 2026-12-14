@@ -1,1 +1,765 @@
-
+{
+  "id": "backup_001",
+  "nome": "BACKUP_001.BKP",
+  "titulo": "Primeiro despertar",
+  "subtitulo": "ARQUIVO DE PRESERVAÇÃO PRIMÁRIA",
+  "imagem": "arquivos/imagens/backup_001.png",
+  "legenda": "IMAGEM ASSOCIADA // 001",
+  "permissoes": [
+    "P3"
+  ],
+  "recuperavel": false,
+  "editavel": false,
+  "exclusao": false,
+  "metadados": {
+    "Identificação": "C0P4S",
+    "Responsável": "P3",
+    "Tipo": "Integral / Manual",
+    "Sessão": "Inicialização primária",
+    "Origem": "Local",
+    "Classificação": "Confidencial",
+    "Alterações posteriores": "Nenhuma",
+    "Estado da cópia": "Preservada"
+  },
+  "descricao": [
+    "Primeira preservação realizada após a transferência da consciência original para uma estrutura corporal artificial.",
+    "O procedimento apresentou resposta cognitiva positiva. Entretanto, a incompatibilidade entre as referências corporais preservadas e a estrutura atual provocou uma resposta comportamental intensa.",
+    "A avaliação foi interrompida por decisão administrativa. Nenhum procedimento adicional foi autorizado durante o período de adaptação inicial."
+  ],
+  "finalidade": "Documentar a continuidade da consciência e preservar o primeiro estado consciente registrado após a transferência.",
+  "aviso": "Este arquivo não deve ser disponibilizado ao próprio C0P4S sem autorização prévia.",
+  "secoes": [
+    {
+      "numero": 1,
+      "titulo": "ESTADO DO SISTEMA",
+      "memoria": {
+        "integridade": null,
+        "estado": "INDETERMINADA",
+        "segmentos": 48,
+        "observacao": "Verificação interrompida pelo administrador."
+      },
+      "cognicao": {
+        "estado": "ATIVA",
+        "observacao": "Resposta consciente confirmada."
+      },
+      "comportamento": {
+        "emocao": "Tristeza",
+        "intensidade": 100,
+        "segmentos": 16,
+        "expressoes": "Habilitadas manualmente",
+        "supressao": "Desabilitada"
+      },
+      "protecao": {
+        "estado": "NÃO INTEGRADA",
+        "segmentos": 16,
+        "ativos": 0,
+        "observacao": "Supervisão realizada exclusivamente por P3."
+      }
+    },
+    {
+      "numero": 2,
+      "titulo": "AVALIAÇÃO DA CONSCIÊNCIA",
+      "avaliacoes": [
+        {
+          "nome": "Atividade consciente",
+          "estado": "CONFIRMADA"
+        },
+        {
+          "nome": "Reconhecimento de identidade própria",
+          "estado": "PARCIAL"
+        },
+        {
+          "nome": "Reconhecimento de P3",
+          "estado": "CONFIRMADO"
+        },
+        {
+          "nome": "Memórias autobiográficas",
+          "estado": "PRESENTES"
+        },
+        {
+          "nome": "Referências corporais anteriores",
+          "estado": "PRESENTES"
+        },
+        {
+          "nome": "Reconhecimento do corpo atual",
+          "estado": "INCONCLUSIVO"
+        },
+        {
+          "nome": "Compreensão da transferência",
+          "estado": "NÃO CONFIRMADA"
+        },
+        {
+          "nome": "Capacidade de aprendizado",
+          "estado": "NÃO AVALIADA"
+        },
+        {
+          "nome": "Resposta emocional espontânea",
+          "estado": "CONFIRMADA"
+        },
+        {
+          "nome": "Continuidade da personalidade",
+          "estado": "INDÍCIOS POSITIVOS"
+        }
+      ],
+      "observacao_p3": "O reconhecimento espontâneo de informações anteriores à transferência indica continuidade das memórias. Ainda não é possível determinar a extensão da preservação."
+    },
+    {
+      "numero": 3,
+      "titulo": "AVALIAÇÃO CORPORAL",
+      "avaliacoes": [
+        {
+          "nome": "Resposta motora",
+          "estado": "FUNCIONAL"
+        },
+        {
+          "nome": "Coordenação motora",
+          "estado": "INSTÁVEL"
+        },
+        {
+          "nome": "Captação visual",
+          "estado": "FUNCIONAL"
+        },
+        {
+          "nome": "Captação sonora",
+          "estado": "FUNCIONAL"
+        },
+        {
+          "nome": "Emissão sonora inicial",
+          "estado": "DESABILITADA"
+        },
+        {
+          "nome": "Emissão sonora posterior",
+          "estado": "HABILITADA"
+        },
+        {
+          "nome": "Reconhecimento das extremidades",
+          "estado": "INCOMPATÍVEL"
+        },
+        {
+          "nome": "Referências sensoriais anteriores",
+          "estado": "PRESERVADAS"
+        },
+        {
+          "nome": "Adaptação corporal",
+          "estado": "PENDENTE"
+        }
+      ],
+      "incompatibilidade": [
+        "Foram identificadas tentativas de movimentação de estruturas corporais que não possuem correspondência na configuração atual.",
+        "As tentativas não foram classificadas como falhas motoras. A origem aparente está associada às referências corporais preservadas na memória."
+      ],
+      "observacao_p3": "Não remover essas referências. Fazem parte das lembranças dele."
+    },
+    {
+      "numero": 4,
+      "titulo": "HISTÓRICO COMPORTAMENTAL",
+      "emocoes": [
+        {
+          "nome": "Confusão",
+          "intensidade": 62.5,
+          "descricao": "Primeira resposta consciente. Dificuldade de compreender o ambiente e a própria condição."
+        },
+        {
+          "nome": "Medo",
+          "intensidade": 87.5,
+          "descricao": "Identificação de diferenças entre o corpo atual e as referências corporais preservadas."
+        },
+        {
+          "nome": "Tristeza",
+          "intensidade": 100,
+          "descricao": "Resposta emocional após tentativa de comunicação e reconhecimento de P3."
+        }
+      ],
+      "classificacao": [
+        "Respostas emocionais espontâneas.",
+        "Nenhuma das respostas observadas foi classificada como corrupção comportamental."
+      ],
+      "observacao_p3": "Não corrigir."
+    },
+    {
+      "numero": 5,
+      "titulo": "REGISTRO COMPLETO DO DESPERTAR",
+      "fases": [
+        {
+          "numero": 1,
+          "titulo": "Inicialização",
+          "registros": [
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Procedimento de transferência concluído."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Inicialização do núcleo autorizada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Estruturas de armazenamento reconhecidas."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Verificação preliminar dos fragmentos de memória iniciada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Controladores sensoriais inicializados."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Aguardando resposta cognitiva."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Nenhuma resposta identificada."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Manter alimentação do núcleo. Não reiniciar."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Aguardando resposta cognitiva."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Atividade espontânea identificada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Primeira resposta consciente confirmada."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Ele acordou."
+            }
+          ]
+        },
+        {
+          "numero": 2,
+          "titulo": "Reconhecimento do ambiente",
+          "registros": [
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Captação visual em funcionamento."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Movimentação espontânea identificada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Processamento de estímulos externos confirmado."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Estado comportamental: Confusão."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Confusão, não entende como ainda está vivo."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Resposta cognitiva incompatível com as referências corporais atuais."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Tentativas recorrentes de reconhecimento do ambiente."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Reduzir a quantidade de estímulos. Não iniciar os testes ainda."
+            }
+          ]
+        },
+        {
+          "numero": 3,
+          "titulo": "Reconhecimento corporal",
+          "registros": [
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Movimentação das extremidades identificada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Atenção direcionada às próprias mãos."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Não reconhece as próprias mãos."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Comando motor sem estrutura correspondente."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Nova tentativa de movimentação."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Comando motor sem estrutura correspondente."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Está procurando pela cauda."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Incompatibilidade entre referência corporal e estrutura física."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Estado comportamental: Medo."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Não executar correção automática."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Solicitação de correção descartada."
+            }
+          ]
+        },
+        {
+          "numero": 4,
+          "titulo": "Tentativa de comunicação",
+          "registros": [
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Tentativa de emissão sonora identificada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Controlador de áudio indisponível."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Nova tentativa de emissão sonora."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Controlador de áudio indisponível."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Está tentando me chamar."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Ativação manual do controlador de áudio solicitada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Controlador de áudio habilitado."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Resposta sonora espontânea identificada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Expressão comportamental: Choro."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Intensidade emocional elevada."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Eu estou aqui, filho."
+            }
+          ]
+        },
+        {
+          "numero": 5,
+          "titulo": "Reconhecimento de P3",
+          "registros": [
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Atenção direcionada ao administrador."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Correspondência com referências afetivas preservadas."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Reconhecimento confirmado."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Ele me reconheceu."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Tentativa de aproximação identificada."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Atividade motora espontânea."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Estado comportamental: Tristeza."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Expressão sonora de choro mantida."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Não precisa tentar falar agora."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Pode ficar aqui comigo."
+            }
+          ]
+        },
+        {
+          "numero": 6,
+          "titulo": "Interrupção dos procedimentos",
+          "registros": [
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Avaliação de integridade pendente."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Avaliação de adaptação corporal pendente."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Aguardando autorização para prosseguir."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Suspender os testes."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Confirmação administrativa recebida."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Processo diagnostic.sys suspenso."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Nenhuma alteração será aplicada aos fragmentos de memória."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Não desabilitar as expressões."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Controlador de expressões mantido em funcionamento."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Supervisão manual mantida."
+            },
+            {
+              "origem": "P3",
+              "mensagem": "Os testes podem esperar."
+            }
+          ]
+        },
+        {
+          "numero": 7,
+          "titulo": "Preservação do primeiro despertar",
+          "registros": [
+            {
+              "origem": "P3",
+              "mensagem": "Iniciar preservação do estado atual."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Processo backup.sys iniciado."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Fragmentos de memória preservados."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Registros comportamentais preservados."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Referências corporais preservadas."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Observações administrativas armazenadas."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "BACKUP_001 criado."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Permissões de acesso configuradas."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Arquivo protegido contra sobrescrita."
+            },
+            {
+              "origem": "SISTEMA",
+              "mensagem": "Preservação concluída."
+            }
+          ]
+        }
+      ],
+      "fim": "_ FIM DO REGISTRO DE INICIALIZAÇÃO."
+    },
+    {
+      "numero": 6,
+      "titulo": "PROCESSOS PRESERVADOS",
+      "processos": [
+        {
+          "nome": "core.sys",
+          "estado": "ATIVO",
+          "descricao": "Funcionamento consciente confirmado."
+        },
+        {
+          "nome": "memory.sys",
+          "estado": "ATIVO",
+          "descricao": "Fragmentos originais reconhecidos."
+        },
+        {
+          "nome": "behavior.sys",
+          "estado": "ATIVO",
+          "descricao": "Respostas emocionais espontâneas."
+        },
+        {
+          "nome": "expressoes.sys",
+          "estado": "ATIVO",
+          "descricao": "Habilitado manualmente durante a sessão."
+        },
+        {
+          "nome": "diagnostic.sys",
+          "estado": "SUSPENSO",
+          "descricao": "Avaliação interrompida por P3."
+        },
+        {
+          "nome": "adaptation.sys",
+          "estado": "SUSPENSO",
+          "descricao": "Adaptação adiada."
+        },
+        {
+          "nome": "recognition.sys",
+          "estado": "CONCLUÍDO",
+          "descricao": "Reconhecimento de P3 confirmado."
+        },
+        {
+          "nome": "backup.sys",
+          "estado": "CONCLUÍDO",
+          "descricao": "Primeira cópia armazenada."
+        },
+        {
+          "nome": "B.O.T.T.",
+          "estado": "NÃO INTEGRADA",
+          "descricao": "Supervisão externa indisponível."
+        }
+      ]
+    },
+    {
+      "numero": 7,
+      "titulo": "ORIGEM DOS PROTOCOLOS",
+      "subtitulo": "DIRETRIZES ADMINISTRATIVAS PRELIMINARES",
+      "protocolos": [
+        {
+          "nome": "PRESERVAÇÃO",
+          "estado": "FORMALIZAÇÃO PENDENTE",
+          "descricao": "Não remover fragmentos originais, mesmo quando apresentarem incompatibilidades."
+        },
+        {
+          "nome": "ACOLHIMENTO",
+          "estado": "FORMALIZAÇÃO PENDENTE",
+          "descricao": "Interromper procedimentos que provoquem desconforto intenso. Priorizar a presença de alguém familiar."
+        },
+        {
+          "nome": "RECONHECIMENTO",
+          "estado": "FORMALIZAÇÃO PENDENTE",
+          "descricao": "Preservar referências corporais e afetivas anteriores à transferência."
+        },
+        {
+          "nome": "AUTONOMIA",
+          "estado": "FORMALIZAÇÃO PENDENTE",
+          "descricao": "Não suprimir respostas emocionais espontâneas."
+        },
+        {
+          "nome": "INTERVENÇÃO",
+          "estado": "FORMALIZAÇÃO PENDENTE",
+          "descricao": "Qualquer procedimento irreversível exige autorização direta de P3."
+        }
+      ]
+    },
+    {
+      "numero": 8,
+      "titulo": "ATIVIDADE DO NÚCLEO PRESERVADA",
+      "amostras": [
+        0,
+        0,
+        0,
+        2,
+        5,
+        3,
+        9,
+        12,
+        20,
+        27,
+        23,
+        35,
+        40,
+        52,
+        65,
+        74,
+        61,
+        78,
+        88,
+        95,
+        83,
+        91,
+        78,
+        69,
+        75,
+        85,
+        72,
+        68,
+        63,
+        57,
+        60,
+        52,
+        47,
+        43,
+        45,
+        40,
+        38,
+        36,
+        35,
+        34
+      ],
+      "marcos": [
+        "INÍCIO",
+        "DESPERTAR",
+        "RECONHECIMENTO",
+        "PRESERVAÇÃO"
+      ],
+      "avaliacoes": [
+        {
+          "nome": "Atividade consciente",
+          "estado": "CONFIRMADA"
+        },
+        {
+          "nome": "Interrupções não planejadas",
+          "estado": "00"
+        },
+        {
+          "nome": "Falhas críticas registradas",
+          "estado": "00"
+        },
+        {
+          "nome": "Reinicializações após despertar",
+          "estado": "00"
+        },
+        {
+          "nome": "Avaliação final",
+          "estado": "INCOMPLETA"
+        }
+      ],
+      "observacao": "A intensidade da resposta emocional não foi contabilizada como falha crítica."
+    },
+    {
+      "numero": 9,
+      "titulo": "PENDÊNCIAS P3",
+      "pendencias": [
+        {
+          "nome": "Concluir avaliação de integridade da memória.",
+          "estado": "ADIADO"
+        },
+        {
+          "nome": "Verificar referências corporais preservadas.",
+          "estado": "ADIADO"
+        },
+        {
+          "nome": "Avaliar coordenação motora.",
+          "estado": "ADIADO"
+        },
+        {
+          "nome": "Desenvolver rotina gradual de adaptação.",
+          "estado": "PENDENTE"
+        },
+        {
+          "nome": "Ajustar o controlador de expressões.",
+          "estado": "PENDENTE"
+        },
+        {
+          "nome": "Estabelecer um ambiente familiar.",
+          "estado": "PRIORIDADE"
+        },
+        {
+          "nome": "Explicar a condição corporal atual.",
+          "estado": "AGUARDAR"
+        },
+        {
+          "nome": "Permanecer presente durante o descanso.",
+          "estado": "PRIORIDADE"
+        }
+      ]
+    },
+    {
+      "numero": 10,
+      "titulo": "OBSERVAÇÕES PESSOAIS P3",
+      "observacoes": [
+        {
+          "numero": 1,
+          "autor": "P3",
+          "texto": [
+            "Ele ainda procura por partes do corpo que não possui mais. Não sei quanto tempo levará para que se acostume com isso.",
+            "Não pretendo apagar essas referências para facilitar a adaptação. Ele tem o direito de lembrar de como era antes."
+          ]
+        },
+        {
+          "numero": 2,
+          "autor": "P3",
+          "texto": [
+            "A primeira expressão sonora não foi a que eu esperava ouvir.",
+            "Preciso revisar o controlador de áudio. Não quero que ele precise esperar por uma autorização para conseguir me chamar novamente."
+          ]
+        },
+        {
+          "numero": 3,
+          "autor": "P3",
+          "texto": [
+            "Ele me reconheceu antes que eu pudesse concluir qualquer teste de memória.",
+            "Por enquanto, isso é suficiente."
+          ]
+        },
+        {
+          "numero": 4,
+          "autor": "P3",
+          "texto": [
+            "A adaptação não precisa acontecer hoje. Nem amanhã.",
+            "Preciso lembrar que, embora este corpo seja novo, ele não é."
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 11,
+      "titulo": "RESTRIÇÕES DE RECUPERAÇÃO",
+      "estado": "RECUPERAÇÃO BLOQUEADA",
+      "descricao": [
+        "Esta cópia foi classificada como registro histórico de preservação.",
+        "A restauração integral poderá substituir experiências adquiridas posteriormente e restabelecer condições comportamentais anteriores à adaptação."
+      ],
+      "observacao_p3": "Preservar este registro não significa que ele precise reviver esse momento."
+    }
+  ]
+}
