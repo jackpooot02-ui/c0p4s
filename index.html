@@ -110,9 +110,9 @@
         }
 
         /* Efeitos de glitch */
-        main.glitch .card-front{
+        main.glitch .card-label{
             text-shadow:3px 0 #e02b46,-3px 0 #e8ad55;
-            animation:tear .38s steps(3,end)
+            animation:label-tear .38s steps(3,end)
         }
         main.glitch .entry:nth-child(3n){
             transform:translateX(3px);
@@ -132,6 +132,11 @@
         }
 
         /* Animações */
+        @keyframes label-tear {
+            0%,100% { transform: rotate(-90deg); }
+            35% { transform: rotate(-90deg) translateX(-4px) skewX(2deg); }
+            70% { transform: rotate(-90deg) translateX(3px); }
+        }
         @keyframes tear{
             0%,100%{
                 transform:none
@@ -154,7 +159,7 @@
 
         /* Acessibilidade */
         @media(prefers-reduced-motion:reduce){
-            main.glitch h1,main.glitch:after{
+            main.glitch .card-label,main.glitch:after{
                 animation:none
             }
             main.glitch .entry:nth-child(3n){
@@ -189,11 +194,15 @@
             font-size: 64px;
         }
         .card-front { background: #16090d; transform: rotateY(180deg); }
-        .card-front h1 { font-size: 29px; margin: 0; transform: rotate(-90deg); }
+        /* Título e subtítulo na face da carta */
+        .card-label { position: absolute; width: 200px; text-align: center; transform: rotate(-90deg); }
+        .card-title { display: block; font-family: Silkscreen, monospace; font-size: 29px; }
+        .card-subtitle { display: block; font-size: 9px; line-height: 1.5; margin-top: 8px; color: #d52b46; }
+        #access-card.flipped .card-subtitle { animation: subtitle-reveal .6s .35s both; }
+        @keyframes subtitle-reveal { from { opacity: 0; } to { opacity: 1; } }
         #access-card.flipped { transform: rotateY(180deg); }
         #card-slot.landscape { width: 220px; height: 150px; }
         #card-slot.landscape #card-rotation { transform: translate(35px,-35px) rotate(90deg); }
-        #access-hint { margin-top: 20px; letter-spacing: 2px; font-size: 12px; }
         #terminal {
             width: 100%; display: grid; grid-template-rows: 0fr;
             opacity: 0; transition: grid-template-rows .9s, opacity .6s;
@@ -206,7 +215,7 @@
             to { transform: translateX(0); opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
-            #card-slot, #card-rotation, #access-card, #terminal { animation: none; transition: none; }
+            #card-slot, #card-rotation, #access-card, #terminal, #access-card.flipped .card-subtitle { animation: none; transition: none; }
         }
     </style>
 </head>
@@ -217,15 +226,18 @@
             <div id="card-rotation">
                 <button id="access-card" aria-label="Virar carta e iniciar sistema">
                     <span class="card-face card-back">♡</span>
-                    <span class="card-face card-front"><span style="font-family:Silkscreen,monospace;font-size:29px;transform:rotate(-90deg)">C0P4S</span></span>
+                    <span class="card-face card-front">
+                        <span class="card-label">
+                            <span class="card-title">C0P4S</span>
+                            <span class="card-subtitle">// CORRELATION OF PATTERNS FOR SYNTHESIS</span>
+                        </span>
+                    </span>
                 </button>
             </div>
         </div>
-        <div id="access-hint">[ CLIQUE NA CARTA ]</div>
         <section id="terminal" inert>
             <div class="terminal-inner">
                 <div class="terminal-content">
-                    <div class="sub">// CORRELATION OF PATTERNS FOR SYNTHESIS</div>
                     <div id="log" aria-live="polite"></div>
                     <div id="end"></div>
                     <button id="restart">REINICIALIZAR</button>
@@ -297,7 +309,6 @@
         card.addEventListener('click', async () => {
             if (started) return;
             started = true;
-            document.querySelector('#access-hint').hidden = true;
             card.classList.add('flipped');
             await wait(850);
             slot.classList.add('landscape');
