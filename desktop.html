@@ -1300,6 +1300,36 @@ footer {
     min-width: 68px;
     padding: 9px 16px;
 }
+
+/* V0.7.5 — avisos pessoais do P3 */
+.p3-crt-open { animation: p3CrtOpen 650ms both; }
+.p3-crt-close { animation: p3CrtClose 420ms both; }
+@keyframes p3CrtOpen {
+    0% { transform: scale(.02,.015); filter: brightness(4); }
+    25%,45% { transform: scale(1,.015); filter: brightness(3); }
+    80% { transform: scale(1,1.03); }
+    100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes p3CrtClose {
+    0% { transform: scale(1); }
+    55% { transform: scale(1,.015); filter: brightness(3); }
+    85% { transform: scale(.02,.015); filter: brightness(4); opacity:1; }
+    100% { transform: scale(0); opacity:0; }
+}
+.p3-text-original { animation: p3Fade .7s both; }
+.p3-text-warm { animation: p3Warm 1.1s both; }
+.p3-text-playful { animation: p3Bounce .4s both; }
+.p3-text-firm { animation: p3Firm .22s both; }
+@keyframes p3Fade { from { opacity:0; } to { opacity:1; } }
+@keyframes p3Warm { 0% { opacity:0; } 65% { opacity:1; text-shadow:0 0 10px #ff303c88; } 100% { text-shadow:0 0 3px #ff303c33; } }
+@keyframes p3Bounce { 0% { opacity:0; transform:translateY(6px); } 55% { opacity:1; transform:translateY(-4px); } 100% { transform:none; } }
+@keyframes p3Firm { from { opacity:0; transform:translateX(-4px); } to { opacity:1; transform:none; } }
+.p3-message-slot { position:relative; }
+.p3-message-reserve { visibility:hidden; }
+.p3-message-live { position:absolute; inset:0; margin:0 !important; }
+@media (prefers-reduced-motion: reduce) {
+    .p3-crt-open,.p3-crt-close,.p3-text-original,.p3-text-warm,.p3-text-playful,.p3-text-firm { animation:none !important; }
+}
 </style>
 <!-- Estrutura visual do desktop -->
 <main id="desk"><svg class="coin" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div id="icons"></div></main><div id="menu" hidden></div><footer><button id="start">♡ C0P4S</button><div id="tasks"></div><span id="clock"></span></footer><div id="crt"></div><div id="grain"></div><div id="dim"></div><div id="boot"><div id="beam"></div></div>
@@ -1997,8 +2027,21 @@ function modal64(title, message, options = {}) { return new Promise(resolve => {
     row.querySelector('p').textContent = message;
     body.append(row);
     panel.classList.add('restrictedPanel72');
-} let input; let done = false; const previous = document.activeElement; function close(value) { if (done)
-    return; done = true; shade.remove(); previous?.focus(); resolve(value); } function button(parent, label, value) { let b = document.createElement('button'); b.textContent = label; b.onclick = () => close(typeof value === 'function' ? value() : value); parent.append(b); return b; } button(head, '×', null); if (options.input) {
+} let input; let done = false; let animationTimer;
+const previous = document.activeElement;
+const personal = Boolean(options.p3Category);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function close(value) {
+    if (done) return;
+    done = true;
+    clearTimeout(animationTimer);
+    const finish = () => { shade.remove(); previous?.focus(); resolve(value); };
+    if (personal && !reduced) {
+        panel.classList.remove('p3-crt-open');
+        panel.classList.add('p3-crt-close');
+        setTimeout(finish, 420);
+    } else finish();
+} function button(parent, label, value) { let b = document.createElement('button'); b.textContent = label; b.onclick = () => close(typeof value === 'function' ? value() : value); parent.append(b); return b; } button(head, '×', null); if (options.input) {
     input = document.createElement('input');
     input.type = options.password ? 'password' : 'text';
     input.value = options.value || '';
@@ -2017,11 +2060,48 @@ function modal64(title, message, options = {}) { return new Promise(resolve => {
     e.preventDefault();
     close(input.value);
 } if (e.key === 'Tab') {
-    const a = [...panel.querySelectorAll('button,input')];
+    const a = [...panel.querySelectorAll('button,input')].filter(el => getComputedStyle(el).visibility !== 'hidden');
     const i = a.indexOf(document.activeElement);
     e.preventDefault();
     a[(i + (e.shiftKey ? -1 : 1) + a.length) % a.length].focus();
-} }); document.body.append(shade); (input || body.querySelector('button') || head.querySelector('button')).focus(); if (input && !options.password)
+} }); document.body.append(shade);
+if (personal && !reduced) {
+    const original = panel.querySelector('.restricted72 p');
+    const slot = document.createElement('div');
+    slot.className = 'p3-message-slot';
+    original.replaceWith(slot);
+    original.className = 'p3-message-reserve';
+    original.setAttribute('aria-hidden','true');
+    slot.append(original);
+    const live = document.createElement('p');
+    live.className = 'p3-message-live';
+    live.setAttribute('aria-label', message);
+    slot.append(live);
+    const ok = foot.querySelector('.primary64');
+    ok.style.visibility = 'hidden';
+    panel.classList.add('p3-crt-open');
+    const styles = {'Originais':'original','Carinhosas e protetoras':'warm','Brincalhonas':'playful','Paternas e firmes':'firm'};
+    animationTimer = setTimeout(() => {
+        if (done) return;
+        if (options.p3Category === 'Sentimentais') {
+            const chars = Array.from(message);
+            let n = 0;
+            function type() {
+                if (done) return;
+                live.textContent = chars.slice(0, ++n).join('');
+                if (n < chars.length) animationTimer = setTimeout(type, chars[n-1] === ',' ? 350 : 65);
+                else { ok.style.visibility = 'visible'; ok.focus(); }
+            }
+            type();
+        } else {
+            live.textContent = message;
+            live.classList.add('p3-text-' + styles[options.p3Category]);
+            ok.style.visibility = 'visible';
+            ok.focus();
+        }
+    }, 650);
+    head.querySelector('button').focus();
+} else (input || body.querySelector('button') || head.querySelector('button')).focus(); if (input && !options.password)
     input.select(); }); }
 // P3 — categorias de mensagens e probabilidades (total: 100%).
 const p3MessageGroups = [
@@ -2077,7 +2157,7 @@ const p3MessageGroups = [
         "name": "Paternas e firmes",
         "weight": 15,
         "messages": [
-            "Copas, respeite os limites.",
+            "C0P4S, respeite os limites.",
             "Não confunda curiosidade com permissão.",
             "Seu pai disse não.",
             "Não mexa onde não deve.",
@@ -2116,14 +2196,16 @@ function chooseP3Message() {
     }) || p3MessageGroups[p3MessageGroups.length - 1];
     const candidates = group.messages.filter(message => message !== lastP3Message);
     lastP3Message = candidates[Math.floor(Math.random() * candidates.length)];
-    return lastP3Message;
+    return { message: lastP3Message, category: group.name };
 }
 
 function restricted72() {
     const personal = sessionRole === 'C0P4S';
-    const message = personal ? chooseP3Message() : 'Permissão administrativa necessária.';
+    const selection = personal ? chooseP3Message() : null;
+    const message = selection?.message ?? 'Permissão administrativa necessária.';
     return modal64('AVISO DO SISTEMA', message, {
         restricted: true,
+        p3Category: selection?.category,
         speaker: personal ? '#FF303C' : '#FF9F32'
     });
 }
