@@ -1359,6 +1359,31 @@ footer {
 .console82{display:flex;flex-direction:column;min-height:0;overflow:hidden!important;padding:0!important;background:#100709;color:#e5b16b;font-size:var(--text-size,16px)}
 .console82 *{box-sizing:border-box}.console82 .screen82,.console82 .logs82{flex:1;min-height:0;overflow:auto;scrollbar-color:#854052 #190b10;scrollbar-width:thin;padding:18px;line-height:1.65}.console82 .ascii82{font-family:monospace;font-size:clamp(8px,1.5vw,13px);line-height:1.12;color:#d43b54;margin:0 0 8px;white-space:pre}.console82 .muted82,.console82 small{color:#b17b89;font-size:.72em}.console82 .intro82{margin-top:18px}.console82 .output82{margin-top:16px}.console82 .response82{white-space:pre-wrap;overflow-wrap:anywhere}.console82 .prompt82{display:flex;align-items:center;gap:8px;color:#d43b54;margin-top:8px}.console82 .prompt82 input{flex:1;min-width:0;background:transparent!important;border:0!important;outline:none;color:#ffda99;font:inherit;padding:0;caret-color:#e5b16b}.console82 .prompt82 input::placeholder{color:#986b78}.console82 .cursor82{animation:blink82 1s steps(1) infinite;color:#e5b16b}.console82 .foot82,.console82 .section82{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid #481321;color:#b17b89;font-size:.72em}.console82 .live82:before{content:'■';color:#e5b16b;margin-right:6px;animation:blink82 1.8s infinite}.console82 .head82{display:flex;justify-content:space-between;gap:8px;padding:14px;border-bottom:1px solid #67303d}.console82 .title82{color:#d43b54;font-size:1.3em;letter-spacing:2px}.console82 .right82{text-align:right;font-size:.72em}.console82 .grid82{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;overflow:auto;flex-shrink:1}.console82 .metric82{background:#190b10;border:1px solid #67303d;padding:12px;min-width:0}.console82 .metric82 small{display:block}.console82 .value82{font-size:1.15em;margin:8px 0;overflow-wrap:anywhere}.console82 .meter82{display:flex;gap:3px;margin:10px 0}.console82 .meter82 i{height:6px;flex:1}.console82 .logs82{padding:12px;min-height:65px}.console82 .event82{display:flex;gap:10px;margin-bottom:8px;overflow-wrap:anywhere}.console82 .event82 small{flex:0 0 110px}.console82 .event82 span{min-width:0}@keyframes blink82{50%{opacity:.25}}
 html.motion-off *,html.motion-off *::before,html.motion-off *::after{animation:none!important;transition:none!important}
+
+/* V0.8.4.1 — STATUS: layout, bounded instruments and independent scrolling */
+.status84{flex:1;min-width:0;min-height:0;font-size:13px;line-height:1.35}
+.status84 .head82,.status84 .foot82{flex:none}
+.status84 .layout84{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);flex:1;min-height:0;overflow:hidden}
+.status84 .left84,.status84 .right84{min-width:0;min-height:0;overflow:auto;padding:9px;scrollbar-width:thin;scrollbar-color:#854052 #190b10}
+.status84 .left84{display:flex;flex-direction:column;gap:8px}
+.status84 .right84{border-left:1px solid #67303d;background:#13080c}
+.status84 .cards84{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;flex:none}
+.status84 .card84,.status84 .core84,.status84 .process84{background:#190b10;border:1px solid #67303d;padding:8px;min-width:0;flex:none;overflow:hidden}
+.status84 .card84 small,.status84 .core84 small{display:block;overflow-wrap:anywhere}
+.status84 .card84 p{margin:4px 0;font-size:.8em;color:#b17b89;overflow-wrap:anywhere}
+.status84 .center84{text-align:center}
+.status84 .card84 svg{display:block;width:100%;height:clamp(65px,14vw,130px);max-width:100%;margin:auto}
+.status84 .protect84{display:flex;align-items:center;gap:5px;color:#ff9f32}
+.status84 .protect84 svg{width:22px;height:22px;margin:0;flex:none}
+.status84 .value82{font-size:1.1em;margin:6px 0}
+.status84 .meter82{gap:2px;margin:6px 0}.status84 .meter82 i{min-width:0;background:#48202d}
+.status84 .process84{padding:0}.status84 .process84 summary{cursor:pointer;padding:8px;background:#280b14;overflow-wrap:anywhere}.status84 .process84 summary small{display:block;margin-left:14px}
+.status84 .procrow84{display:flex;justify-content:space-between;gap:4px;padding:6px 8px;border-top:1px solid #48202d;font-size:.8em;overflow-wrap:anywhere}
+.status84 .core84 svg{display:block;width:100%;height:65px;margin:4px 0}
+.status84 .corefoot84{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;border-top:1px solid #67303d;padding-top:6px;font-size:.75em}
+.status84 .right84 h4{margin:0 0 5px;font-size:.9em;overflow-wrap:anywhere}.status84 .right84 .live82{font-size:.75em;color:#ff9f32;margin-bottom:8px}
+.status84 .logrow84{border-top:1px solid #48202d;padding:8px 0;overflow-wrap:anywhere;font-size:.85em}.status84 .logrow84 small,.status84 .logrow84 b{display:block}
+
 </style>
 <!-- Estrutura visual do desktop -->
 <main id="desk"><svg class="coin" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div id="icons"></div></main><div id="menu" hidden></div><footer><button id="start">♡ C0P4S</button><div id="tasks"></div><span id="clock"></span></footer><div id="crt"></div><div id="grain"></div><div id="dim"></div><div id="boot"><div id="beam"></div></div>
@@ -2649,7 +2674,7 @@ function terminal80(root) {
     const banner=el6(screen,'div'); const ascii=el6(banner,'pre','ascii82');
     const glyphs=[['███','█  ','█  ','█  ','███'],['███','█ █','█ █','█ █','███'],['███','█ █','███','█  ','█  '],['█ █','█ █','███','  █','  █'],['███','█  ','███','  █','███']];
     ascii.textContent=Array.from({length:5},(_,i)=>glyphs.map(g=>g[i]).join('  ')).join('\n');
-    el6(banner,'div','muted82','Correlation of Patterns for Synthesis'); el6(banner,'div','intro82','C0P4S SYSTEM TERMINAL [V0.8.4]'); el6(banner,'div','muted82','Sessão local estabelecida.'); const greeting=el6(banner,'div','','[B.O.T.T.] Tudo pronto por aqui! :D');greeting.style.color='#ff9f32';
+    el6(banner,'div','muted82','Correlation of Patterns for Synthesis'); el6(banner,'div','intro82','C0P4S SYSTEM TERMINAL [V0.8.4.1]'); el6(banner,'div','muted82','Sessão local estabelecida.'); const greeting=el6(banner,'div','','[B.O.T.T.] Tudo pronto por aqui! :D');greeting.style.color='#ff9f32';
     const out=el6(screen,'div','output82'); const form=el6(screen,'form','prompt82');el6(form,'span','','C:/>');const input=el6(form,'input');input.placeholder='Digite /help';input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label','Comando');el6(form,'span','cursor82','█');
     const foot=el6(root,'div','foot82');el6(foot,'span','','SESSÃO: '+(sessionRole||'LOCAL'));el6(foot,'span','live82','OPERACIONAL');
     let history=[],pos=0;
