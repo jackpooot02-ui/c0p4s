@@ -1461,7 +1461,7 @@ else if (+w.style.zIndex === z) {
     animateWindow(w, false, () => w.hidden = true);
 }
 else
-    w.style.zIndex = ++z; }; const [min, max, close] = w.querySelectorAll('.bar button'); if(name==='REGISTROS.LOG') records80(w.querySelector('.content')); if(name==='Status') status80(w.querySelector('.content')); if(name==='Terminal') terminal80(w.querySelector('.content')); if (name === 'Arquivos') {
+    w.style.zIndex = ++z; }; const [min, max, close] = w.querySelectorAll('.bar button'); if(name==='Backups') backups11(w.querySelector('.content')); if(name==='REGISTROS.LOG') records80(w.querySelector('.content')); if(name==='Status') status80(w.querySelector('.content')); if(name==='Terminal') terminal80(w.querySelector('.content')); if (name === 'Arquivos') {
     w.classList.add('files-window');
     w.style.left = Math.max(0, Math.min(w.offsetLeft, desk.clientWidth - w.offsetWidth)) + 'px';
     w.style.top = Math.max(0, Math.min(w.offsetTop, desk.clientHeight - w.offsetHeight)) + 'px';
