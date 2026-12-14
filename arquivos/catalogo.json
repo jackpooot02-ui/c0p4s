@@ -1,1 +1,17 @@
-
+{
+  "arquivos": [
+    {
+      "id": "backup_001",
+      "nome": "BACKUP_001.BKP",
+      "titulo": "Primeiro despertar",
+      "permissoes": [
+        "P3"
+      ],
+      "recuperavel": false,
+      "editavel": false,
+      "exclusao": false,
+      "tipo": "backup",
+      "caminho": "arquivos/backups/backup_001.json"
+    }
+  ]
+}
