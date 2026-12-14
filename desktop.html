@@ -1360,7 +1360,7 @@ function animateWindow(w, opening, done = () => { }) {
     a.onfinish = () => { if (windowMotion.get(w) !== a)
         return; windowMotion.delete(w); a.cancel(); w.style.pointerEvents = ''; done(); };
 }
-function openApp(name) { menu.hidden = true; interaction('Spark'); if (windows.has(name)) {
+function openApp(name) { record80("Aplicativo aberto: "+name); menu.hidden = true; interaction('Spark'); if (windows.has(name)) {
     const w = windows.get(name);
     if (w.dataset.closing)
         return;
@@ -1380,7 +1380,7 @@ else if (+w.style.zIndex === z) {
     animateWindow(w, false, () => w.hidden = true);
 }
 else
-    w.style.zIndex = ++z; }; const [min, max, close] = w.querySelectorAll('.bar button'); if (name === 'Arquivos') {
+    w.style.zIndex = ++z; }; const [min, max, close] = w.querySelectorAll('.bar button'); if(name==='REGISTROS.LOG') records80(w.querySelector('.content')); if(name==='Status') status80(w.querySelector('.content')); if(name==='Terminal') terminal80(w.querySelector('.content')); if (name === 'Arquivos') {
     w.classList.add('files-window');
     w.style.left = Math.max(0, Math.min(w.offsetLeft, desk.clientWidth - w.offsetWidth)) + 'px';
     w.style.top = Math.max(0, Math.min(w.offsetTop, desk.clientHeight - w.offsetHeight)) + 'px';
@@ -2010,7 +2010,7 @@ function renderSessionFiles(root) {
     root.append(output);
 }
 window.startCopasDesktop = async function (identity) { if (sessionRole)
-    return; sessionRole = identity; const audio = unlock(); const logout = document.createElement('button'); logout.textContent = 'Encerrar sessão'; logout.onclick = () => parent.location.reload(); menu.append(logout); await Promise.race([Promise.resolve(audio).catch(() => { }), new Promise(r => setTimeout(r, 180))]); boot(); };
+    return; sessionRole = identity; record80("Sessão iniciada: "+identity); const audio = unlock(); const logout = document.createElement('button'); logout.textContent = 'Encerrar sessão'; logout.onclick = () => parent.location.reload(); menu.append(logout); await Promise.race([Promise.resolve(audio).catch(() => { }), new Promise(r => setTimeout(r, 180))]); boot(); };
 const fsKey = 'copas.drawings.v6', boardKey = 'copas.boards.v6';
 const load6 = (k, d) => { try {
     return JSON.parse(localStorage.getItem(k)) || d;
@@ -2237,7 +2237,7 @@ function el6(root, tag, cls, text) { let e = document.createElement(tag); if (cl
     e.textContent = text; root.append(e); return e; }
 function refresh6() { let r = windows.get('Arquivos')?.querySelector('.content'); if (r?.refresh6)
     r.refresh6(); }
-async function view6(f) { if (locked6(f)) {
+async function view6(f) { if (f.name === "REGISTROS.LOG") { openApp("REGISTROS.LOG"); return; } record80("Arquivo consultado: "+f.name); if (locked6(f)) { record80("Permissão de acesso negada: "+f.name,"B");
     notice64('ACESSO RESTRITO.');
     return;
 } if (f.type === 'zip') {
@@ -2504,6 +2504,53 @@ function correlations6(root) { root.replaceChildren(); root.classList.add('cor6'
     }
 } lines(); } board.ondragover = e => e.preventDefault(); board.ondrop = e => { e.preventDefault(); let id = e.dataTransfer.getData('application/x-copas'), f = files6().find(f => f.id === id), r = board.getBoundingClientRect(); if (f && !locked6(f))
     add({ file: id }, (e.clientX - r.left) / +zoom.value, (e.clientY - r.top) / +zoom.value); }; options(); render(); }
+
+// V0.8 — Historical and live records
+const history80 = [{"id": "001", "title": "Primeiro despertar", "state": "Confusão → Medo → Tristeza", "restricted": true, "lines": [["S", "Transferência de consciência concluída."], ["S", "Primeira atividade cognitiva identificada."], ["P", "Confusão, não entende como ainda está vivo."], ["P", "Não reconhece as próprias mãos. Está procurando pela cauda."], ["S", "Tentativa de vocalização identificada."], ["S", "Resposta sonora indisponível."], ["P", "Está tentando me chamar."], ["S", "Controlador de áudio habilitado manualmente."], ["S", "Choro detectado."], ["P", "Ele me reconheceu."], ["S", "Procedimentos de avaliação suspensos pelo administrador."], ["P", "Os testes podem esperar."], ["P", "Ele não precisa entender o que aconteceu agora. Precisa saber que estou aqui."]]}, {"id": "002", "title": "Reconhecimento corporal", "state": "Curiosidade → Frustração → Tristeza", "restricted": true, "lines": [["S", "Reconhecimento de movimentos iniciado."], ["S", "Coordenação motora dentro dos parâmetros esperados."], ["S", "Tentativas repetitivas de movimentação identificadas."], ["P", "Ainda tenta movimentar partes do corpo que não possui mais."], ["S", "Resposta comportamental: frustração."], ["S", "Comando de movimentação interrompido pelo usuário."], ["P", "Pediu para voltar ao corpo anterior."], ["S", "Resposta comportamental: tristeza."], ["S", "Choro detectado."], ["P", "Expliquei que não seria possível."], ["S", "Avaliação encerrada pelo administrador."], ["P", "O corpo está funcionando como deveria. A adaptação levará mais tempo do que imaginei."]]}, {"id": "003", "title": "Fragmentos residuais", "state": "Medo → Confusão → Insegurança", "restricted": true, "lines": [["S", "Interrupção inesperada do modo de repouso."], ["S", "Atividade cognitiva elevada."], ["S", "Acesso involuntário a fragmentos de memória identificado."], ["S", "Resposta comportamental: medo."], ["B", "Senhor P3LUCHE! C0P4S saiu do modo de repouso e está assustado!"], ["P", "Estou indo."], ["B", "Encontrei atividade em setores antigos da memória. Devo iniciar uma análise?"], ["P", "Não. Preserve os dados."], ["B", "Entendido... Vou suspender a verificação."], ["S", "Intervenção presencial do administrador registrada."], ["S", "Atividade cognitiva estabilizada."], ["B", "Senhor... Ele ainda pode ter pesadelos?"], ["P", "Aparentemente, sim."], ["B", "Reativei o protocolo de acompanhamento durante o repouso. Ainda possuía uma cópia da rotina antiga."]]}, {"id": "004", "title": "Resposta comportamental inesperada", "state": "Curiosidade → Confusão → Medo → Choro", "restricted": true, "lines": [["S", "Procedimento de manutenção preventiva iniciado."], ["S", "Movimentação voluntária interrompida."], ["S", "Alteração repentina no estado comportamental."], ["S", "Resposta comportamental: medo."], ["B", "Senhor P3LUCHE! C0P4S está apresentando sinais de medo. Alguma coisa deu errado?"], ["P", "O que aconteceu?"], ["B", "Nada fora do previsto, senhor. Eu estava apenas organizando os instrumentos para a manutenção."], ["S", "Tentativa de afastamento identificada."], ["S", "Reprodução de medo.wav."], ["B", "Ele está olhando para a seringa..."], ["P", "Retire-a daqui."], ["B", "Imediatamente, senhor!"], ["S", "Reprodução de chorinho.wav."], ["B", "Ele está perguntando se aquilo ainda está dentro dele... Não compreendi a pergunta."], ["P", "Eu compreendi."], ["S", "Procedimento de manutenção cancelado pelo administrador."], ["B", "Senhor... Eu fiz alguma coisa errada?"], ["P", "Não, B.O.T.T. Você não tinha como saber."], ["S", "Presença do administrador identificada."], ["S", "Redução gradual da atividade emocional."], ["S", "Reprodução de suspiro.wav."], ["B", "Vou permanecer por perto, caso precisem de mim."], ["P", "A resposta não está relacionada ao procedimento de manutenção. Evitar a exposição a instrumentos semelhantes."], ["P", "Não realizar alterações nos fragmentos de memória associados à ocorrência."], ["B", "Atualizei os protocolos de manutenção. Vou avisá-lo sobre cada procedimento antes de iniciá-lo, mesmo os mais simples. Não quero assustá-lo novamente."]]}, {"id": "005", "title": "Reencontro", "state": "Curiosidade → Surpresa → Animação", "restricted": false, "lines": [["S", "Novo dispositivo identificado na rede interna."], ["B", "Senhor P3LUCHE! Outra criação sua? Posso verificar os módulos? :D"], ["P", "Pode. Acho que vai gostar de conhecê-lo."], ["S", "Identificador reconhecido: C0P4S."], ["B", "..."], ["B", "Senhor... É ele?"], ["P", "Sim, B.O.T.T."], ["S", "Reconhecimento de entidade familiar identificado."], ["S", "Resposta comportamental: surpresa."], ["S", "Reprodução de miado.wav."], ["B", "ELE SE LEMBRA DE MIM?! :D"], ["S", "Resposta comportamental: animação."], ["S", "Reprodução de ronronar.wav."], ["B", "Oi, pequeno! Senti tanto a sua falta! ^^"], ["S", "Ronronar persistente detectado."], ["P", "Parece que ele também."], ["B", "Solicito autorização para retomar minhas antigas funções de cuidadora! o7"], ["P", "Autorizado."]]}, {"id": "006", "title": "Horário de descanso", "state": "Sono → Manha → Ronronar", "restricted": false, "lines": [["S", "Horário de repouso atingido."], ["S", "Solicitação de repouso recusada pelo usuário."], ["S", "Resposta comportamental: manha."], ["B", "Senhor P3LUCHE! Ele está tentando negociar mais cinco minutos de novo!"], ["P", "Já concedeu os cinco minutos?"], ["B", "Três vezes..."], ["P", "B.O.T.T."], ["B", "Mas ele fez aquele miadinho, senhor! >_<"], ["S", "Reprodução de manha.wav."], ["P", "Eu cuido disso."], ["S", "Presença do administrador identificada."], ["S", "Atividade cognitiva reduzida."], ["S", "Reprodução de ronronar.wav."], ["B", "Ele pediu uma história, senhor."], ["P", "Eu sei."], ["S", "Modo de repouso iniciado."], ["B", "Boa noite, pequeno. ^^"], ["B", "A rotina de descanso antiga continua funcionando! Algumas coisas não precisam de atualização. :D"]]}];
+const logKey80 = 'c0p4s.records.v8';
+let live80 = load6(logKey80, []);
+const colors80 = {S:'#e5b16b',P:'#ff303c',B:'#ff9f32',C:'#d43b54'};
+const names80 = {S:'SISTEMA',P:'P3',B:'B.O.T.T.',C:'C0P4S'};
+function record80(message, origin='S') {
+    if (!sessionRole) return;
+    live80.push({time:new Date().toLocaleString('pt-BR'),message,origin});
+    live80=live80.slice(-2000);
+    try { localStorage.setItem(logKey80,JSON.stringify(live80)); } catch(e) {}
+    document.dispatchEvent(new Event('records80'));
+}
+function line80(root, origin, message) {
+    const row=el6(root,'div','line80','['+names80[origin]+'] '+message);
+    row.style.color=colors80[origin];
+}
+function records80(root) {
+    root.replaceChildren(); root.classList.add('records80');
+    const w=root.closest('.window'); w.style.width='min(740px, 95vw)'; w.style.height='min(560px, 85vh)';
+    el6(root,'div','path80','C:/Sistema/REGISTROS.LOG  //  SOMENTE LEITURA');
+    const tools=el6(root,'div','tools80'); let tab='history';
+    const search=el6(tools,'input'); search.placeholder='Pesquisar registros...';
+    const filter=el6(tools,'select'); for(const [v,t] of [['','Todas as origens'],...Object.entries(names80)]) {const o=el6(filter,'option','',t);o.value=v;}
+    const h=btn6(tools,'Histórico',()=>{tab='history';render()}); const l=btn6(tools,'Atividades recentes',()=>{tab='live';render()});
+    const body=el6(root,'div','body80');
+    function render(){
+      if(!root.isConnected)return; body.replaceChildren(); h.classList.toggle('active80',tab==='history');l.classList.toggle('active80',tab==='live');
+      const q=search.value.toLowerCase(); const match=(o,m)=> (!filter.value||filter.value===o)&&m.toLowerCase().includes(q);
+      if(tab==='history') for(const r of history80){
+        if(r.restricted&&sessionRole!=='P3'){if(!q&&!filter.value){const b=btn6(body,'▣ REGISTRO '+r.id+' // ACESSO RESTRITO',()=>notice64('ACESSO RESTRITO.'));b.className='locked80';}continue;}
+        const lines=r.lines.filter(([o,m])=>match(o,m)||(!filter.value&&r.title.toLowerCase().includes(q)));
+        if(!lines.length)continue;
+        const d=el6(body,'details','entry80'); const sum=el6(d,'summary','',r.id+' // '+r.title.toUpperCase());
+        el6(d,'div','state80','ESTADO COMPORTAMENTAL: '+r.state);for(const [o,m] of lines)line80(d,o,m);
+      } else for(const r of [...live80].reverse())if(match(r.origin,r.message)){el6(body,'small','time80',r.time);line80(body,r.origin,r.message);}
+    }
+    search.oninput=filter.onchange=render; document.addEventListener('records80',()=>{if(root.isConnected&&tab==='live')render()});render();
+}
+function status80(root){
+ root.replaceChildren();root.classList.add('records80');el6(root,'div','path80','● MONITORAMENTO ATIVO');
+ const grid=el6(root,'div','statusgrid80');for(const [a,b] of [['INTEGRIDADE DA MEMÓRIA','Sem medição atual'],['ESTADO DO SISTEMA','Operacional'],['ESTADO COMPORTAMENTAL','Não monitorado'],['PROTEÇÃO','B.O.T.T. // ATIVA']]){const c=el6(grid,'div','entry80');el6(c,'small','',a);el6(c,'div','state80',b);}
+ const body=el6(root,'div','body80');function update(){if(!root.isConnected)return;body.replaceChildren();for(const r of live80.slice(-12).reverse()){el6(body,'small','time80',r.time);line80(body,r.origin,r.message);}}document.addEventListener('records80',update);update();el6(root,'div','path80','FONTE: REGISTROS.LOG // AO VIVO');
+}
+function terminal80(root){root.replaceChildren();el6(root,'div','path80','TERMINAL // /run status');const out=el6(root,'div','body80');const input=el6(root,'input');input.placeholder='Digite um comando';input.onkeydown=e=>{if(e.key!=='Enter')return;const cmd=input.value.trim();input.value='';if(cmd==='/clear'){out.replaceChildren();return;}el6(out,'div','','> '+cmd);if(cmd==='/run status')openApp('Status');else el6(out,'div','','Comando desconhecido.');};}
+
 if (window === parent)
     location.replace("index.html");
 </script></html>
