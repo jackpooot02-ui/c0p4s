@@ -1360,6 +1360,10 @@ footer {
 .records81 .footer81{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #481321;border-bottom:0}
 .records81 .dot81{animation:blink81 2s infinite;color:#e5b16b}@keyframes blink81{50%{opacity:.3}}
 @media(prefers-reduced-motion:reduce){.records81 .dot81{animation:none}}
+
+/* V0.8.2 — Terminal e STATUS */
+.console82{display:flex;flex-direction:column;min-height:0;overflow:hidden!important;padding:0!important;background:#100709;color:#e5b16b;font-size:var(--text-size,16px)}
+.console82 *{box-sizing:border-box}.console82 .screen82,.console82 .logs82{flex:1;min-height:0;overflow:auto;scrollbar-color:#854052 #190b10;scrollbar-width:thin;padding:18px;line-height:1.65}.console82 .ascii82{font-family:monospace;font-size:clamp(8px,1.5vw,13px);line-height:1.12;color:#d43b54;margin:0 0 8px;white-space:pre}.console82 .muted82,.console82 small{color:#b17b89;font-size:.72em}.console82 .intro82{margin-top:18px}.console82 .output82{margin-top:16px}.console82 .response82{white-space:pre-wrap;overflow-wrap:anywhere}.console82 .prompt82{display:flex;align-items:center;gap:8px;color:#d43b54;margin-top:8px}.console82 .prompt82 input{flex:1;min-width:0;background:transparent!important;border:0!important;outline:none;color:#ffda99;font:inherit;padding:0;caret-color:#e5b16b}.console82 .prompt82 input::placeholder{color:#986b78}.console82 .cursor82{animation:blink82 1s steps(1) infinite;color:#e5b16b}.console82 .foot82,.console82 .section82{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid #481321;color:#b17b89;font-size:.72em}.console82 .live82:before{content:'■';color:#e5b16b;margin-right:6px;animation:blink82 1.8s infinite}.console82 .head82{display:flex;justify-content:space-between;gap:8px;padding:14px;border-bottom:1px solid #67303d}.console82 .title82{color:#d43b54;font-size:1.3em;letter-spacing:2px}.console82 .right82{text-align:right;font-size:.72em}.console82 .grid82{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;overflow:auto;flex-shrink:1}.console82 .metric82{background:#190b10;border:1px solid #67303d;padding:12px;min-width:0}.console82 .metric82 small{display:block}.console82 .value82{font-size:1.15em;margin:8px 0;overflow-wrap:anywhere}.console82 .meter82{display:flex;gap:3px;margin:10px 0}.console82 .meter82 i{height:6px;flex:1}.console82 .logs82{padding:12px;min-height:65px}.console82 .event82{display:flex;gap:10px;margin-bottom:8px;overflow-wrap:anywhere}.console82 .event82 small{flex:0 0 110px}.console82 .event82 span{min-width:0}@keyframes blink82{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.console82 .cursor82,.console82 .live82:before{animation:none}}
 </style>
 <!-- Estrutura visual do desktop -->
 <main id="desk"><svg class="coin" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#c99b58" d="M10 1H22V3H26V6H29V10H31V22H29V26H26V29H22V31H10V29H6V26H3V22H1V10H3V6H6V3H10Z"/><path fill="#190b10" d="M11 6H21V8H24V11H26V21H24V24H21V26H11V24H8V21H6V11H8V8H11Z"/><path fill="#e5b16b" d="M10 10H14V12H18V10H22V12H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V12H10Z"/></svg><div id="icons"></div></main><div id="menu" hidden></div><footer><button id="start">♡ C0P4S</button><div id="tasks"></div><span id="clock"></span></footer><div id="crt"></div><div id="grain"></div><div id="dim"></div><div id="boot"><div id="beam"></div></div>
@@ -2609,12 +2613,47 @@ function records80(root) {
     const update=()=>{if(!root.isConnected){document.removeEventListener('records80',update);return;}if(tab==='live')render()};
     document.addEventListener('records80',update);render();
 }
-function status80(root){
- root.replaceChildren();root.classList.add('records80');el6(root,'div','path80','● MONITORAMENTO ATIVO');
- const grid=el6(root,'div','statusgrid80');for(const [a,b] of [['INTEGRIDADE DA MEMÓRIA','Sem medição atual'],['ESTADO DO SISTEMA','Operacional'],['ESTADO COMPORTAMENTAL','Não monitorado'],['PROTEÇÃO','B.O.T.T. // ATIVA']]){const c=el6(grid,'div','entry80');el6(c,'small','',a);el6(c,'div','state80',b);}
- const body=el6(root,'div','body80');function update(){if(!root.isConnected)return;body.replaceChildren();for(const r of live80.slice(-12).reverse()){el6(body,'small','time80',r.time);line80(body,r.origin,r.message);}}document.addEventListener('records80',update);update();el6(root,'div','path80','FONTE: REGISTROS.LOG // AO VIVO');
+// V0.8.2 — Terminal clássico e console de diagnóstico
+function window82(root, width, height) {
+    const w=root.closest('.window'); w.style.width=`min(${width}px, 95vw)`; w.style.height=`min(${height}px, 85vh)`;
+    w.style.left=Math.max(0,(desk.clientWidth-w.offsetWidth)/2)+'px'; w.style.top=Math.max(0,(desk.clientHeight-w.offsetHeight)/2)+'px';
+    root.replaceChildren(); root.classList.add('console82'); return w;
 }
-function terminal80(root){root.replaceChildren();el6(root,'div','path80','TERMINAL // /run status');const out=el6(root,'div','body80');const input=el6(root,'input');input.placeholder='Digite um comando';input.onkeydown=e=>{if(e.key!=='Enter')return;const cmd=input.value.trim();input.value='';if(cmd==='/clear'){out.replaceChildren();return;}el6(out,'div','','> '+cmd);if(cmd==='/run status')openApp('Status');else el6(out,'div','','Comando desconhecido.');};}
+function status80(root) {
+    window82(root,680,580);
+    const head=el6(root,'div','head82'); const title=el6(head,'div'); el6(title,'div','title82','C0P4S // STATUS'); el6(title,'small','','CONSOLE DE DIAGNÓSTICO');
+    const right=el6(head,'div','right82'); el6(right,'div','live82','MONITORAMENTO ATIVO'); const clock=el6(right,'small');
+    const grid=el6(root,'div','grid82');
+    for(const [label,value,desc,color,segments] of [
+        ['01 // INTEGRIDADE DA MEMÓRIA','SEM MEDIÇÃO','Medição ainda indisponível.','#e5b16b',0],
+        ['02 // ESTADO DO SISTEMA','OPERACIONAL','Interface em execução.','#e5b16b',12],
+        ['03 // ESTADO COMPORTAMENTAL','Não monitorado','Controlador ainda não conectado.','#d43b54',0],
+        ['04 // PROTEÇÃO','B.O.T.T.','ATIVA','#ff9f32',12]]) {
+        const card=el6(grid,'div','metric82'); el6(card,'small','',label); const val=el6(card,'div','value82',value); val.style.color=color;
+        const meter=el6(card,'div','meter82'); for(let i=0;i<12;i++){const bit=el6(meter,'i');bit.style.background=i<segments?color:'#48202d';} el6(card,'small','desc82',desc);
+    }
+    const section=el6(root,'div','section82'); el6(section,'span','','REGISTROS RECENTES'); const count=el6(section,'span');
+    const body=el6(root,'div','logs82');
+    function update(){if(!root.isConnected){document.removeEventListener('records80',update);return;}body.replaceChildren();const rows=live80.slice(-30).reverse();count.textContent=rows.length+' EVENTOS';for(const r of rows){const row=el6(body,'div','event82');el6(row,'small','',r.time);const msg=el6(row,'span','','['+(names80[r.origin]||'SISTEMA')+'] '+r.message);msg.style.color=colors80[r.origin]||'#e5b16b';}}
+    document.addEventListener('records80',update); update();
+    const foot=el6(root,'div','foot82');el6(foot,'span','','FONTE: REGISTROS.LOG');el6(foot,'span','live82','AO VIVO');
+    function tick(){clock.textContent=new Date().toLocaleTimeString('pt-BR');} tick();const timer=setInterval(()=>{if(!root.isConnected){clearInterval(timer);document.removeEventListener('records80',update);return;}tick();},1000);
+}
+function terminal80(root) {
+    window82(root,620,420);
+    const screen=el6(root,'div','screen82');
+    const banner=el6(screen,'div'); const ascii=el6(banner,'pre','ascii82');
+    const glyphs=[['███','█  ','█  ','█  ','███'],['███','█ █','█ █','█ █','███'],['███','█ █','███','█  ','█  '],['█ █','█ █','███','  █','  █'],['███','█  ','███','  █','███']];
+    ascii.textContent=Array.from({length:5},(_,i)=>glyphs.map(g=>g[i]).join('  ')).join('\n');
+    el6(banner,'div','muted82','Correlation of Patterns for Synthesis'); el6(banner,'div','intro82','C0P4S SYSTEM TERMINAL [V0.8.2]'); el6(banner,'div','muted82','Sessão local estabelecida.'); const greeting=el6(banner,'div','','[B.O.T.T.] Tudo pronto por aqui! :D');greeting.style.color='#ff9f32';
+    const out=el6(screen,'div','output82'); const form=el6(screen,'form','prompt82');el6(form,'span','','C:/>');const input=el6(form,'input');input.placeholder='Digite /help';input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label','Comando');el6(form,'span','cursor82','█');
+    const foot=el6(root,'div','foot82');el6(foot,'span','','SESSÃO: '+(sessionRole||'LOCAL'));el6(foot,'span','live82','OPERACIONAL');
+    let history=[],pos=0;
+    function line(text,color='#e5b16b'){const row=el6(out,'div','response82',text);row.style.color=color;}
+    form.onsubmit=e=>{e.preventDefault();const cmd=input.value.trim();if(!cmd)return;history.push(cmd);pos=history.length;input.value='';const key=cmd.toLowerCase();if(key==='/clear'){banner.hidden=true;out.replaceChildren();}else{line('C:/> '+cmd,'#d43b54');if(key==='/help')line('/help       — Consultar comandos\n/clear      — Limpar terminal\n/run status — Abrir monitoramento');else if(key==='/run status'){line('[SISTEMA] Monitoramento iniciado.');openApp('Status');}else line('[ERRO] Comando não reconhecido.','#d43b54');}screen.scrollTop=screen.scrollHeight;};
+    input.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pos=Math.max(0,Math.min(history.length,pos+(e.key==='ArrowUp'?-1:1)));input.value=history[pos]||'';}};
+    screen.addEventListener('click',e=>{if(e.target===screen)input.focus();});
+}
 
 if (window === parent)
     location.replace("index.html");
