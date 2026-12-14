@@ -465,8 +465,11 @@
         // Transição: encerra a introdução e exibe apenas o login.
         async function finishIntro() {
             await wait(1100);
+            if (letterIntroDone) return;
             main.classList.add('intro-fade');
             await wait(650);
+            if (letterIntroDone) return;
+            letterIntroDone = true;
             slot.hidden = true;
             terminal.hidden = true;
             main.classList.add('login-ready');
@@ -480,6 +483,18 @@
         const terminal = document.querySelector('#terminal');
         const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         let started = false;
+        let letterIntroDone = false;
+        function skipLetterIntro() {
+            if (letterIntroDone) return;
+            letterIntroDone = true;
+            started = true;
+            clearInterval(timer);
+            slot.hidden = true;
+            terminal.hidden = true;
+            main.classList.remove("intro-fade", "booting", "glitch");
+            showGate();
+            $("password").focus();
+        }
         slot.addEventListener('animationend', event => {
             if (event.target === slot && event.animationName === 'card-arrive' && !started) {
                 slot.classList.add('waiting');
@@ -491,11 +506,14 @@
             slot.classList.remove('waiting');
             card.classList.add('flipped');
             await wait(850);
+            if (letterIntroDone) return;
             slot.classList.add('landscape');
             await wait(750);
+            if (letterIntroDone) return;
             main.classList.add('panel-open');
             terminal.classList.add('open');
             await wait(950);
+            if (letterIntroDone) return;
             terminal.inert = false;
             boot();
         });
@@ -648,7 +666,13 @@ function introWait(ms) {
     });
 }
 window.addEventListener('keydown', event => {
-    if (event.key !== ';' || !enteringDesktop || !desktopFrame.hidden) return;
+    if (event.key !== ';' || event.repeat) return;
+    if (!letterIntroDone) {
+        event.preventDefault();
+        skipLetterIntro();
+        return;
+    }
+    if (!enteringDesktop || !desktopFrame.hidden) return;
     event.preventDefault();
     skipDesktopIntro = true;
     if (releaseIntroWait) releaseIntroWait();
