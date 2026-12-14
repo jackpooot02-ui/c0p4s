@@ -158,14 +158,7 @@
         }
 
         /* Acessibilidade */
-        @media(prefers-reduced-motion:reduce){
-            main.glitch .card-label,main.glitch:after{
-                animation:none
-            }
-            main.glitch .entry:nth-child(3n){
-                transform:none
-            }
-        }
+        
 
         /* Entrada: carta interativa */
         body { overflow-x: hidden; }
@@ -232,9 +225,7 @@
             from { transform: translateX(100vw) rotate(15deg); opacity: 0; }
             to { transform: translateX(0); opacity: 1; }
         }
-        @media (prefers-reduced-motion: reduce) {
-            #card-slot, #card-rotation, #access-card, #terminal, main.booting .card-subtitle, main::before { animation: none; transition: none; }
-        }
+        
     
         /* 6. Centralização e autenticação */
         .card-label { transition: transform .7s ease; }
@@ -246,7 +237,7 @@
         main { transition: opacity .6s ease; }
         main.intro-fade { opacity: 0; }
         main.login-ready { width: min(100%, 520px); }
-        @media (prefers-reduced-motion: reduce) { main { transition: none; } }
+        
         #auth form { display: flex; gap: 8px; flex-wrap: wrap; }
         input { flex: 1; min-width: 140px; background: #100609; border: 1px solid #71323a; color: #ffd080; padding: 10px; font: inherit; border-radius: 0; }
         #auth button, #duel button, #workspace button { margin: 0; }
@@ -286,7 +277,7 @@
         .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
         .file-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #71323a; padding: 10px 0; flex-wrap: wrap; }
         button:disabled { opacity: .45; cursor: default; }
-        @media (prefers-reduced-motion: reduce) { .card-label, .die { transition: none; animation: none; } }
+        
     
         /* 9. Efeitos globais de televisão CRT */
         body::after {
@@ -320,10 +311,7 @@
             75% { translate: 1px 0; }
         }
         #duel h2 { text-transform: none; }
-        @media (prefers-reduced-motion: reduce) {
-            body.tv-glitch main, body.tv-glitch #tv-signal::before { animation: none; }
-            #tv-signal { display: none; }
-        }
+        
     
         /* 11. Microanimações da inicialização */
         #card-slot:not(.landscape) #card-rotation {
@@ -351,10 +339,7 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0; }
         }
-        @media (prefers-reduced-motion: reduce) {
-            #card-slot.waiting #card-rotation, #log .entry,
-            #end.ready, .boot-cursor { animation: none; }
-        }
+        
     </style>
 </head>
 <body>
@@ -492,7 +477,7 @@
         const card = document.querySelector('#access-card');
         const slot = document.querySelector('#card-slot');
         const terminal = document.querySelector('#terminal');
-        const wait = ms => new Promise(resolve => setTimeout(resolve, reduced.matches ? 0 : ms));
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         let started = false;
         slot.addEventListener('animationend', event => {
             if (event.target === slot && event.animationName === 'card-arrive' && !started) {
@@ -515,16 +500,16 @@
         });
 
         // 5. Glitches aleatórios (intervalo de 6 a 16 segundos)
-        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
         const main = document.querySelector('main');
 
         function glitchLoop() {
             setTimeout(() => {
-                if (!reduced.matches && !document.hidden) {
+                if (!document.hidden) {
                     document.body.classList.add('tv-glitch');
                     setTimeout(() => document.body.classList.remove('tv-glitch'), 450);
                 }
-                if (!terminal.hidden && terminal.classList.contains('open') && !reduced.matches && !document.hidden) {
+                if (!terminal.hidden && terminal.classList.contains('open') && !document.hidden) {
                     main.classList.add('glitch');
                     const nodes = [...log.querySelectorAll('.entry span:first-child')];
                     const node = nodes[Math.floor(Math.random() * nodes.length)];
