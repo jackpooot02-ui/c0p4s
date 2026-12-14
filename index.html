@@ -342,7 +342,9 @@
         }
         
     </style>
-</head>
+<style>
+#zero114{position:fixed;inset:0;z-index:2147483647;background:#080406;color:#d43b54;font:14px 'Share Tech Mono',monospace;overflow:hidden;cursor:none;display:grid;place-items:center;isolation:isolate}#zero114[hidden]{display:none!important}#zero114 .zu{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(0deg,transparent 0 3px,#d43b5409 3px 4px)}#zero114 .zt,#zero114 .zb{position:absolute;left:0;right:0;padding:16px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px}#zero114 .zt{top:0;border-bottom:1px solid #67303d}#zero114 .zb{bottom:0;border-top:1px solid #67303d}#zero114 .zc{width:min(88vw,540px);text-align:center}#zero114 h2{font-size:clamp(23px,5vw,44px);letter-spacing:4px;text-shadow:0 0 18px #d43b5488;margin:18px 0}#zero114 .zl{border:1px solid #67303d;background:#16070d;padding:16px;text-align:left;min-height:145px;line-height:1.9;font-size:clamp(11px,2vw,14px)}#zero114 .zd{border:1px solid #ff4059;background:#35101c;color:#ff4059;padding:16px;margin-top:14px;font-size:clamp(15px,3vw,24px);letter-spacing:4px}#zero114 .zp{height:4px;background:#39131f;margin-top:12px}#zero114 .zp i{display:block;height:100%;background:#d43b54;width:0;transition:width .2s}#zero114 .zn{position:absolute;inset:0;pointer-events:none}#zero114 .zn i{position:absolute;height:3px;background:#d43b54;opacity:.4}#zero114 .zs{font-size:11px;letter-spacing:2px;color:#a66b78}#zero114 .sweep{position:absolute;left:0;right:0;height:18px;background:linear-gradient(transparent,#d43b5426,transparent);animation:zeroSweep 2s linear infinite;pointer-events:none}@keyframes zeroSweep{from{top:-20px}to{top:100%}}html.zeroBlack,html.zeroBlack body{background:#000!important;cursor:none!important}html.zeroBlack body>*:not(#zero114){visibility:hidden!important}html.zeroBlack body::before,html.zeroBlack body::after,html.zeroBlack::before,html.zeroBlack::after{display:none!important}
+</style></head>
 <body>
     <div id="tv-noise" aria-hidden="true"></div>
     <div id="tv-signal" aria-hidden="true"></div>
@@ -371,8 +373,8 @@
             </div>
         </section>
                     <section id="auth" hidden>
-                        <form id="login-form">
-                            <input id="password" type="password" placeholder="CÓDIGO DE ACESSO" aria-label="Código de acesso" required>
+                        <form id="login-form" novalidate>
+                            <input id="password" type="password" placeholder="CÓDIGO DE ACESSO" aria-label="Código de acesso">
                             <button type="submit">AUTENTICAR</button>
                         </form>
                         <p id="auth-message" aria-live="polite"></p>
@@ -552,6 +554,26 @@
         // 6. Autenticação narrativa (não é segurança real)
         const $ = id => document.getElementById(id);
         let role = null;
+        let zeroLocked = false, failedAttempts = 0;
+        const zeroSounds = ['01_glitch','02_processamento','03_impacto','04_acesso_impedido','05_desligamento'].map(n=>{const a=new Audio('./arquivos/audios/protocolo_zero/'+n+'.wav');a.preload='auto';a.volume=.65;return a;});
+        function zeroPlay(i){const a=zeroSounds[i];a.currentTime=0;a.play().catch(()=>{});}
+        async function protocolZero(){
+          if(zeroLocked)return;zeroLocked=true;main.inert=true;document.activeElement?.blur();
+          zeroPlay(0);
+          main.animate([{transform:'translateX(0)'},{transform:'translateX(-9px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:350,easing:'steps(5,end)'});
+          await wait(350);
+          const z=document.createElement('div');z.id='zero114';z.innerHTML=`<div class="zu"><div class="zt"><span>■ SECURITY.SYS</span><span>CONTROLE ADMINISTRATIVO // P3</span></div><div class="zc"><div class="zs">DIRETRIZ ADMINISTRATIVA // 00</div><h2 style="visibility:hidden">PROTOCOLO ZERO</h2><div class="zl"></div><div class="zp"><i></i></div><div class="zd" style="visibility:hidden">ACESSO IMPEDIDO</div><div class="zs status" style="visibility:hidden;margin-top:14px">INTERROMPENDO SESSÃO...</div></div><div class="zb"><span>AUTHORIZATION // P3</span><span>■ INTERVENÇÃO ADMINISTRATIVA</span></div><div class="sweep"></div><div class="zn"></div></div>`;
+          document.body.append(z);document.documentElement.classList.add('zeroBlack');
+          const ui=z.querySelector('.zu'),noise=z.querySelector('.zn');
+          function glitch(){ui.animate([{transform:'translate(0)'},{transform:'translate(-9px,2px)'},{transform:'translate(6px,-3px)'},{transform:'translate(-3px,1px)'},{transform:'translate(0)'}],{duration:320,easing:'steps(5,end)'});noise.replaceChildren();for(let i=0;i<12;i++){let n=document.createElement('i');n.style.cssText=`top:${Math.random()*100}%;left:${Math.random()*70}%;width:${10+Math.random()*60}%`;noise.append(n)}setTimeout(()=>noise.replaceChildren(),280);}
+          function impact(el){el.style.visibility='visible';el.animate([{transform:'scale(1.16)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:500,easing:'cubic-bezier(.1,.8,.2,1)'});glitch();}
+          glitch();const rows=['> Limite de autenticação excedido.','> Identidade não reconhecida.','> Diretriz administrativa localizada.','> Autorização de origem: P3.','> Executando PROTOCOLO ZERO...'];
+          for(let i=0;i<rows.length;i++){await wait(i===4?500:210);let d=document.createElement('div');d.textContent=rows[i];z.querySelector('.zl').append(d);z.querySelector('.zp i').style.width=(i+1)*20+'%';zeroPlay(1);if(i===3)glitch();}
+          await wait(250);impact(z.querySelector('h2'));zeroPlay(2);await wait(650);impact(z.querySelector('.zd'));zeroPlay(3);await wait(1700);z.querySelector('.status').style.visibility='visible';await wait(1300);glitch();await wait(300);zeroPlay(4);
+          await ui.animate([{transform:'scale(1)'},{transform:'scaleY(.012)',filter:'brightness(2)',offset:.65},{transform:'scale(.002,.012)',opacity:0}],{duration:450,fill:'forwards',easing:'ease-in'}).finished.catch(()=>{});
+          z.replaceChildren();z.style.background='#000';zeroSounds.forEach(a=>a.pause());
+        }
+
         function showGate() {
             role = null;
             terminal.hidden = true;
@@ -565,11 +587,14 @@
         }
         $('login-form').addEventListener('submit', event => {
             event.preventDefault();
+            if (zeroLocked || enteringDesktop) return;
             const code = $('password').value;
+            if (!code.trim()) { $('auth-message').textContent = '> INSIRA UM CÓDIGO DE ACESSO.'; return; }
             if (code === 'p3luche') enter('P3');
             else if (code === '777') enter('C0P4S');
             else {
                 $('auth-message').textContent = '> ACESSO NEGADO. IDENTIDADE NÃO RECONHECIDA.';
+                if (++failedAttempts >= 3) protocolZero();
                 $('password').value = '';
             }
         });
@@ -666,7 +691,7 @@ function introWait(ms) {
     });
 }
 window.addEventListener('keydown', event => {
-    if (event.key !== ';' || event.repeat) return;
+    if (zeroLocked || event.key !== ';' || event.repeat) return;
     if (!letterIntroDone) {
         event.preventDefault();
         skipLetterIntro();
@@ -679,7 +704,7 @@ window.addEventListener('keydown', event => {
 });
 
 async function enter(identity) {
-    if (enteringDesktop) return;
+    if (zeroLocked || enteringDesktop) return;
 
     if (typeof desktopFrame.contentWindow.startCopasDesktop !== 'function') {
         desktopFrame.addEventListener('load', () => enter(identity), { once: true });
