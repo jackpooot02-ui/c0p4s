@@ -767,7 +767,7 @@
             if (Array.isArray(saved)) files.forEach((f,i) => { if(typeof saved[i]==='boolean') f.blocked=saved[i]; });
         } catch (_) {}
         const desktopFrame = $('desktop-frame');
-        desktopFrame.src = "desktop.html";
+        desktopFrame.src = "desktop.html?v=01110fix";
         window.copasSession = {
             list: () => files.map(({name,blocked})=>({name,blocked})),
             read: name => {const f=files.find(f=>f.name===name);return f?f.content:null;},
@@ -801,12 +801,13 @@ window.addEventListener('keydown', event => {
 async function enter(identity, visitorConfirmed=false) {
     if (zeroLocked || enteringDesktop) return;
 
-    if (typeof desktopFrame.contentWindow.startCopasDesktop !== 'function') {
-        desktopFrame.addEventListener('load', () => enter(identity, visitorConfirmed), { once: true });
-        return;
-    }
-
     enteringDesktop = true;
+    const deadline = Date.now() + 10000;
+    while (typeof desktopFrame.contentWindow.startCopasDesktop !== 'function' && Date.now() < deadline) await wait(100);
+    if (typeof desktopFrame.contentWindow.startCopasDesktop !== 'function') {
+        enteringDesktop = false; visitorWriting = false; main.inert = false; showGate();
+        $('auth-message').textContent = '> DESKTOP INDISPONÍVEL. RECARREGUE A PÁGINA.'; return;
+    }
     role = identity;
     main.inert = true;
 
@@ -832,8 +833,15 @@ async function enter(identity, visitorConfirmed=false) {
 
     // Inicialização do desktop
     desktopFrame.hidden = false;
-    desktopFrame.contentWindow.startCopasDesktop(identity, skipDesktopIntro, devNotices);
-    desktopFrame.focus();
+    try {
+        await desktopFrame.contentWindow.startCopasDesktop(identity, skipDesktopIntro, devNotices);
+        desktopFrame.focus();
+    } catch (error) {
+        console.error('Falha na inicialização do desktop:', error);
+        desktopFrame.hidden = true; main.hidden = false; main.inert = false;
+        main.classList.remove('intro-fade'); enteringDesktop = false; visitorWriting = false; busy = false;
+        showGate(); $('auth-message').textContent = '> FALHA AO INICIAR SESSÃO. RECARREGUE A PÁGINA.';
+    }
 }
 
 
@@ -847,7 +855,7 @@ window.devAccess110=function(action,notices=true,animation=true){
 };
 window.addEventListener('keydown',e=>{if(zeroLocked||enteringDesktop||busy||visitorWriting||!e.ctrlKey||!e.altKey||e.code!=='KeyP'||e.repeat)return; e.preventDefault();let panel=document.getElementById("devGate110");if(panel){panel.remove();return;}panel=document.createElement("section");panel.id="devGate110";panel.style.cssText="position:fixed;z-index:99999;top:12%;left:50%;transform:translateX(-50%);width:min(420px,90vw);background:#160d11;border:1px solid #67303d;padding:20px;color:#e5b16b;display:grid;gap:10px";panel.textContent="C0P4S // ACESSOS DEV";for(const [label,action] of [["P3","P3"],["C0P4S","C0P4S"],["VISITANTE","VISITANTE"],["Vitória do visitante","win"],["Derrota do visitante","loss"],["PROTOCOLO ZERO","zero"],["Fechar","close"]]){const btn=document.createElement("button");btn.textContent=label;btn.onclick=()=>{panel.remove();if(action!=="close")window.devAccess110(action==="win"?"VISITANTE":action,true,action==="win"||action==="loss"||action==="zero");};panel.append(btn);}document.body.append(panel);});
 // Fresh document for every identity; sessionStorage is consumed once.
-window.addEventListener('load',()=>{let request;try{request=JSON.parse(sessionStorage.getItem('c0p4s.dev110')||'null');sessionStorage.removeItem('c0p4s.dev110');}catch(_){}if(request)window.devAccess110(request.action,request.notices,request.animation);});
+window.addEventListener('load',()=>{let request;try{request=JSON.parse(sessionStorage.getItem('c0p4s.dev110')||'null');sessionStorage.removeItem('c0p4s.dev110');}catch(_){}if(request)setTimeout(()=>window.devAccess110(request.action,request.notices,request.animation),0);});
 
         function renderFiles() {
             $('files').replaceChildren();
@@ -873,3 +881,6 @@ window.addEventListener('load',()=>{let request;try{request=JSON.parse(sessionSt
     </script>
 </body>
 </html>
+
+
+
