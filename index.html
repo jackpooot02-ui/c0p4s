@@ -235,6 +235,13 @@
         [hidden] { display: none !important; }
         #auth { width: 100%; margin: 0; }
         #auth-message:empty { display: none; }
+        #auth.visitor-writing #auth-message { display:block; min-height: 3.6em; color:#e5b16b; line-height:1.8; }
+        #auth.visitor-writing #password { color:#e5b16b; caret-color:#e5b16b; }
+        #auth.visitor-writing #password:focus { border-color:#e5b16b; outline:none; }
+        #auth.visitor-writing button { opacity:1; }
+        #auth.visitor-writing button.visitor-press { background:#50303a; }
+        #auth-message.visitor-cursor::after { content:''; display:inline-block; width:7px; height:1em; background:#e5b16b; vertical-align:middle; animation:visitorBlink .65s steps(1) infinite; }
+        @keyframes visitorBlink { 50% { opacity:0; } }
         main { transition: opacity .6s ease; }
         main.intro-fade { opacity: 0; }
         main.login-ready { width: min(100%, 520px); }
@@ -570,6 +577,7 @@
         const $ = id => document.getElementById(id);
         let role = null;
         let zeroLocked = false, failedAttempts = 0;
+        let visitorWriting = false, visitorAudio;
 
         const zeroSounds = ['01_glitch.mp3','02_hud.mp3'].map(name=>{const audio=new Audio('./arquivos/audios/protocolo_zero/'+name);audio.preload='auto';return audio;});
         async function protocolZero(){
@@ -637,7 +645,7 @@
         }
         $('login-form').addEventListener('submit', event => {
             event.preventDefault();
-            if (zeroLocked || enteringDesktop) return;
+            if (zeroLocked || enteringDesktop || visitorWriting) return;
             const code = $('password').value;
             if (!code.trim()) { $('auth-message').textContent = '> INSIRA UM CÓDIGO DE ACESSO.'; return; }
             if (code === 'p3luche') enter('P3');
@@ -670,7 +678,7 @@
             for (const id of ['visitor-die','copas-die']) { $(id).classList.remove('glow'); face(id,1); }
             $('visitor-value').textContent = $('copas-value').textContent = '--';
         };
-        $('back').onclick = showGate;
+        $('back').onclick = () => { if (!busy && !visitorWriting) showGate(); };
         const randomDie = () => 1 + Math.floor(Math.random()*6);
         async function rollDie(id,value) {
             $(id).classList.add('jump');
@@ -688,6 +696,7 @@
         $('roll').onclick = async () => {
             if (busy) return;
             busy = true;
+            try { visitorAudio ||= new (window.AudioContext || window.webkitAudioContext)(); visitorAudio.resume().catch(()=>{}); } catch (_) {}
             $('roll').disabled = $('back').disabled = true;
             for (const id of ['visitor-die','copas-die']) $(id).classList.remove('glow');
             $('copas-value').textContent = '--';
@@ -701,7 +710,8 @@
                 $('visitor-die').classList.add('glow');
                 $('speech').textContent = 'Justo.';
                 await wait(1500);
-                enter('VISITANTE');
+                await authorizeVisitor();
+                return;
             } else if (b>a) {
                 $('copas-die').classList.add('glow');
                 $('speech').textContent = 'Outra aposta?';
@@ -710,6 +720,36 @@
             $('roll').disabled = $('back').disabled = false;
             busy = false;
         };
+
+        function visitorKey(enter=false, soft=false) {
+            try {
+                const ctx=visitorAudio;if(!ctx || ctx.state!=='running')return;
+                const len=enter?.085:.038, b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*len),ctx.sampleRate),d=b.getChannelData(0),freq=enter?160:280+Math.random()*180;
+                for(let i=0;i<d.length;i++){const t=i/ctx.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*(enter?65:125))*.22+Math.sin(t*2*Math.PI*freq)*Math.exp(-t*100)*.08;}
+                const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=enter?1700:3200;g.gain.value=soft?.17:.35;src.connect(f).connect(g).connect(ctx.destination);src.start();
+            } catch (_) {}
+        }
+        async function authorizeVisitor() {
+            visitorWriting=true;
+            showGate();
+            $('secret-die').hidden=true;
+            const auth=$('auth'),input=$('password'),msg=$('auth-message'),button=$('login-form').querySelector('button');
+            auth.classList.add('visitor-writing');input.readOnly=true;button.disabled=true;
+            input.focus();await wait(500);
+            for(const ms of [150,95,180,310,110,95,240,130]){
+                await wait(ms);input.value+='x';visitorKey();
+            }
+            await wait(500);visitorKey(true);input.blur();button.classList.add('visitor-press');
+            await wait(160);button.classList.remove('visitor-press');
+            await wait(350);msg.textContent='> ';msg.classList.add('visitor-cursor');
+            await wait(350);
+            for(const [idx,phrase] of ['Visitante autorizado.',' Não faça muito barulho.'].entries()){
+                if(idx===1)await wait(1150);
+                for(const c of phrase){await wait(c===' '?100:35+Math.random()*55);msg.textContent+=c;if(c!==' ')visitorKey(false,true);}
+            }
+            await wait(2600);msg.classList.remove('visitor-cursor');
+            await enter('VISITANTE',true);
+        }
 
         // 8. Painéis de acesso e arquivos demonstrativos
         const files = [
@@ -753,11 +793,11 @@ window.addEventListener('keydown', event => {
     if (releaseIntroWait) releaseIntroWait();
 });
 
-async function enter(identity) {
+async function enter(identity, visitorConfirmed=false) {
     if (zeroLocked || enteringDesktop) return;
 
     if (typeof desktopFrame.contentWindow.startCopasDesktop !== 'function') {
-        desktopFrame.addEventListener('load', () => enter(identity), { once: true });
+        desktopFrame.addEventListener('load', () => enter(identity, visitorConfirmed), { once: true });
         return;
     }
 
@@ -765,10 +805,10 @@ async function enter(identity) {
     role = identity;
     main.inert = true;
 
-    $('auth-message').textContent = '> ACESSO AUTORIZADO.';
-
-    // Tempo de confirmação
-    await introWait(1200);
+    if (!visitorConfirmed) {
+        $('auth-message').textContent = '> ACESSO AUTORIZADO.';
+        await introWait(1200);
+    }
 
     // Desaparecimento gradual
     main.classList.add('intro-fade');
