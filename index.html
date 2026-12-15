@@ -212,7 +212,8 @@
             opacity: 0; transition: opacity .6s;
         }
         main { isolation: isolate; }
-        main.panel-open::before { opacity: 1; }
+        main.panel-open:not(.login-ready):not(.duel-ready)::before { opacity: 1; }
+        main.login-ready::before, main.duel-ready::before { opacity: 0; transition: none; }
         .terminal-content { padding: 18px 0 0; }
         #card-slot { flex-shrink: 0; }
         .card-title { line-height: 1.2; }
@@ -633,6 +634,7 @@
         }
 
         function showGate() {
+            main.classList.remove('panel-open', 'duel-ready');
             role = null;
             terminal.hidden = true;
             $('auth').hidden = false;
@@ -672,7 +674,8 @@
             $('auth').hidden = true;
             $('secret-die').hidden = true;
             $('duel').hidden = false;
-            main.classList.remove('login-ready');
+            main.classList.remove('login-ready', 'panel-open');
+            main.classList.add('duel-ready');
             $('speech').textContent = 'Uma aposta?';
             $('roll').textContent = 'LANÇAR DADOS';
             for (const id of ['visitor-die','copas-die']) { $(id).classList.remove('glow'); face(id,1); }
