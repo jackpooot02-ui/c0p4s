@@ -1587,7 +1587,7 @@ else if (adminTab === 'Acessos') {
     text('IDENTIDADE DA SESSÃO // '+(sessionRole||'—'));
     const option=(label,checked)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=checked;l.append(c,' '+label);root.append(l);return c;};
     const notices=option('Executar notificações de entrada',true),animation=option('Executar animação de autenticação',false);
-    const launch=(action,force=false)=>{sessionStorage.setItem('c0p4s.dev110',JSON.stringify({action,notices:notices.checked,animation:force||animation.checked}));parent.location.reload();};
+    const launch=(action,force=false)=>{sessionStorage.setItem('c0p4s.dev110',JSON.stringify({action,notices:notices.checked,animation:force||animation.checked}));parent.location.replace(new URL('index.html',parent.location.href).href);};
     for(const [label,id] of [['P3LUCHE — Administrador','P3'],['C0P4S — Usuário nativo','C0P4S'],['VISITANTE — Acesso limitado','VISITANTE']])button(label,()=>launch(id));
     text('SIMULAR EVENTOS DE ACESSO');
     button('Autenticação de P3',()=>launch('P3',true));button('Autenticação de C0P4S',()=>launch('C0P4S',true));button('Vitória do visitante',()=>launch('VISITANTE',true));button('Derrota do visitante',()=>launch('loss',true));
@@ -1623,7 +1623,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
     interaction('Chip'); });
 // V0.7 — entretenimento local
 window.startCopasDesktop = async function (identity, skipIntro = false, notices = true) { if (sessionRole)
-    return; sessionRole = identity; next90=Date.now()+delay91(120000,240000); record80("Sessão iniciada: "+identity); const audio = unlock(); const logout = document.createElement('button'); logout.textContent = 'Encerrar sessão'; logout.onclick = () => parent.location.reload(); menu.append(logout); await Promise.race([Promise.resolve(audio).catch(() => { }), new Promise(r => setTimeout(r, 180))]); if(!skipIntro) await boot(); if(identity==='VISITANTE'){identity92(notices);}else if(identity==='P3'){if(notices)setTimeout(()=>{if(sessionRole===identity)identity92();},4000);}else identity92(); };
+    return; sessionRole = identity; next90=Date.now()+delay91(120000,240000); record80("Sessão iniciada: "+identity); const audio = Promise.resolve().then(()=>unlock()).catch(()=>{}); const logout = document.createElement('button'); logout.textContent = 'Encerrar sessão'; logout.onclick = () => parent.location.reload(); menu.append(logout); await Promise.race([Promise.resolve(audio).catch(() => { }), new Promise(r => setTimeout(r, 180))]); if(!skipIntro) await boot(); else {document.querySelector('#boot')?.remove();bootBusy=false;} if(identity==='VISITANTE'){identity92(notices);}else if(identity==='P3'){if(notices)setTimeout(()=>{if(sessionRole===identity)identity92();},4000);}else identity92(); };
 function modal64(title, message, options = {}) { return new Promise(resolve => { const shade = document.createElement('div'); shade.className = 'modal64'; const panel = document.createElement('section'); panel.className = 'panel64'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); shade.append(panel); const head = document.createElement('header'); head.textContent = title; panel.append(head); const body = document.createElement('div'); body.className = 'body64'; panel.append(body); const text = document.createElement('p'); text.textContent = message; body.append(text); if (options.restricted) {
     text.remove();
     const row = document.createElement('div');
@@ -1723,3 +1723,6 @@ const names80 = {S:'SISTEMA',P:'P3',B:'B.O.T.T.',C:'C0P4S'};
 if (window === parent)
     location.replace("index.html");
 </script></html>
+
+
+
