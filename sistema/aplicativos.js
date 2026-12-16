@@ -311,7 +311,7 @@ function arcade(root, w, name) {
         button('COMPACTO', () => { compact = !compact; tabs.hidden = panel.hidden = compact; root.querySelector('.gamehead').hidden = compact; w.style.height = compact ? '235px' : '520px'; }, w.querySelector('.bar'));
         button('FIXAR', () => { w.classList.toggle('pinned'); }, w.querySelector('.bar'));
         function add(i) { data.animals.push({ id: i, name: species[i][0] }); save(); render(); }
-        function render() { panel.replaceChildren(); function line(s) { let p = document.createElement('p'); p.textContent = s; panel.append(p); return p; } if (!data.animals.length) {
+        function render() { c.hidden = tab === 'Loja'; panel.replaceChildren(); function line(s) { let p = document.createElement('p'); p.textContent = s; panel.append(p); return p; } if (!data.animals.length && tab !== 'Loja') {
             line('Escolha seu primeiro animal gratuito:');
             species.slice(0, 4).forEach((s, i) => button(s[0], () => add(i), panel));
             return;
@@ -320,18 +320,9 @@ function arcade(root, w, name) {
             [['Alimentar', 'food'], ['Limpar', 'clean'], ['Interagir', 'happy']].forEach(([s, k]) => button(s, () => { data[k] = Math.min(100, data[k] + 20); save(); render(); }, panel));
         } if (tab === 'Animais')
             data.animals.forEach(a => { let p = line(species[a.id][0] + ' · '); let inp = document.createElement('input'); inp.value = a.name; inp.maxLength = 24; inp.onchange = () => { a.name = inp.value.trim() || species[a.id][0]; save(); }; p.append(inp); }); if (tab === 'Loja') {
-            line('ANIMAIS');
-            species.forEach((s, i) => button(s[0] + ' ◆ ' + s[3], () => { if (chips >= s[3]) {
-                money(-s[3]);
-                add(i);
-            } }, panel));
-            line('DECORAÇÕES');
-            dec.forEach((s, i) => button(s[0] + ' ◆ ' + s[1], () => { if (chips >= s[1] && !data.items.some(d => d.id === i)) {
-                money(-s[1]);
-                data.items.push({ id: i, x: 35 + i * 37, y: 160, on: true });
-                save();
-                render();
-            } }, panel));
+            window.mountDeck(panel, {identity:sessionRole, balance:()=>chips,
+                products:()=>[...species.map((s,i)=>({name:s[0],price:s[3],kind:'fish',id:i})),...dec.map((s,i)=>({name:s[0],price:s[1],kind:'decor',id:i}))],
+                buy:p=>{if(p.kind==='decor'&&data.items.some(d=>d.id===p.id))return 'owned';if(chips<p.price)return 'poor';money(-p.price);if(p.kind==='fish')data.animals.push({id:p.id,name:species[p.id][0]});else data.items.push({id:p.id,x:35+p.id*37,y:160,on:true});save();return 'ok';}});
         } if (tab === 'Inventário') {
             line('Arraste os itens no aquário.');
             data.items.forEach(d => button(dec[d.id][0] + ' · ' + (d.on ? 'Guardar' : 'Posicionar'), () => { d.on = !d.on; save(); render(); }, panel));
