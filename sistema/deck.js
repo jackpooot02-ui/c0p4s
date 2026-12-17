@@ -1539,20 +1539,20 @@ to {
     }
     view.addEventListener('pointerleave', () => { petLast = null; petDistance = 0; });
     view.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'mouse' || e.buttons || stage !== 1 || busy || pushing || closingShop || !sprite.classList.contains('up')) {
+        if ((e.pointerType && e.pointerType !== 'mouse') || e.buttons || stage !== 1 || busy || pushing || closingShop || !sprite.classList.contains('up')) {
             petLast = null; petDistance = 0; return;
         }
-        const r = img.getBoundingClientRect();
+        const r = sprite.getBoundingClientRect();
         const x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height;
-        if (!r.width || x < .18 || x > .82 || y < .05 || y > .55 || e.target.closest('.ds-speech')) {
+        if (!r.width || x < .10 || x > .90 || y < 0 || y > .60 || e.target.closest('.ds-speech')) {
             petLast = null; petDistance = 0; return;
         }
         const now = performance.now();
         if (now-petTime > 30000) petLevel = 0;
-        if (petLast && now-petLast.t < 650) petDistance += Math.min(25, Math.hypot(e.clientX-petLast.x,e.clientY-petLast.y));
+        if (petLast && now-petLast.t < 1000) petDistance += Math.min(25, Math.hypot(e.clientX-petLast.x,e.clientY-petLast.y));
         else petDistance = 0;
         petLast = {x:e.clientX,y:e.clientY,t:now};
-        if (petDistance < 180) return;
+        if (petDistance < 85) return;
         petDistance = 0; petLast = null; petTime = now;
         unlockDeckAudio();
         if (petLevel >= petScenes.length) { closeShop('Blush','PRONTO! A loja tá fechada!'); return; }
