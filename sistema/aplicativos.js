@@ -304,20 +304,29 @@ function arcade(root, w, name) {
         const c = document.createElement('canvas');
         c.width = 320;
         c.height = 180;
-        body.append(c);
+        const tank=document.createElement('div'); tank.style.cssText='position:relative;border:2px solid #98704b'; body.append(tank); tank.append(c); c.style.cssText='display:block;width:100%;image-rendering:pixelated';
+        const status=document.createElement('div'); status.style.cssText='position:absolute;top:8px;left:8px;background:#102c34bb;color:#b4d3c3;padding:6px;font-size:10px;pointer-events:none'; tank.append(status);
+        const st=document.createElement('style');st.textContent='@keyframes fishPulse{50%{opacity:.2}}';tank.append(st);
+        let feeding=false, pellets=[], swimmers=new Map(), effects=[], ac;
+        function nom(){try{if(!prefs.interaction||!prefs.volume||!ac)return;let o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(330,n);o.frequency.exponentialRampToValueAtTime(115,n+.12);v.gain.setValueAtTime(.045*prefs.volume/100,n);v.gain.exponentialRampToValueAtTime(.001,n+.15);o.connect(v);v.connect(ac.destination);o.start();o.stop(n+.16)}catch(e){}}
+        
         const g = c.getContext('2d'), panel = document.createElement('div');
         body.append(panel);
-        ['Aquário', 'Animais', 'Loja', 'Inventário'].forEach(s => button(s, () => { tab = s; render(); }, tabs));
+        ['Aquário', 'Animais', 'Loja', 'Inventário'].forEach(s => button(s, () => { tab = s; feeding=false; render(); }, tabs));
         button('COMPACTO', () => { compact = !compact; tabs.hidden = panel.hidden = compact; root.querySelector('.gamehead').hidden = compact; w.style.height = compact ? '235px' : '520px'; }, w.querySelector('.bar'));
         button('FIXAR', () => { w.classList.toggle('pinned'); }, w.querySelector('.bar'));
         function add(i) { data.animals.push({ id: i, name: species[i][0] }); save(); render(); }
-        function render() { c.hidden = tab === 'Loja'; panel.replaceChildren(); function line(s) { let p = document.createElement('p'); p.textContent = s; panel.append(p); return p; } if (!data.animals.length && tab !== 'Loja') {
+        function render() { tank.hidden = tab === 'Loja'; status.innerHTML='<span style="color:#8cce9c;display:inline-block;animation:fishPulse 1.5s infinite">●</span> ECOSSISTEMA ATIVO<br>'+data.animals.length+' HABITANTES'; c.style.cursor=feeding?'crosshair':'default'; panel.replaceChildren(); function line(s) { let p = document.createElement('p'); p.textContent = s; panel.append(p); return p; } if (!data.animals.length && tab !== 'Loja') {
             line('Escolha seu primeiro animal gratuito:');
             species.slice(0, 4).forEach((s, i) => button(s[0], () => add(i), panel));
             return;
         } if (tab === 'Aquário') {
-            line(`Saciedade ${Math.round(data.food)}% | Limpeza ${Math.round(data.clean)}% | Felicidade ${Math.round(data.happy)}%`);
-            [['Alimentar', 'food'], ['Limpar', 'clean'], ['Interagir', 'happy']].forEach(([s, k]) => button(s, () => { data[k] = Math.min(100, data[k] + 20); save(); render(); }, panel));
+            const stats=document.createElement('div');stats.style.cssText='display:flex;gap:10px;padding:12px 0;font-size:10px';panel.append(stats);
+            for(const [label,k] of [['Saciedade','food'],['Limpeza','clean'],['Felicidade','happy']]){const item=document.createElement('div');item.style.flex='1';item.innerHTML=label+' '+Math.round(data[k])+'%<div style="border:1px solid #76503c;height:9px;padding:1px;margin-top:6px"><div style="height:100%;width:'+data[k]+'%;background:repeating-linear-gradient(90deg,#d7aa6b 0 5px,transparent 5px 7px)"></div></div>';stats.append(item)}
+            button(feeding?'◈ Alimentando...':'◈ Alimentar',()=>{feeding=!feeding;try{ac=ac||new AudioContext();ac.resume()}catch(e){}render()},panel);
+            button('✦ Limpar',()=>{data.clean=Math.min(100,data.clean+20);save();render()},panel);
+            button('♥ Interagir',()=>{data.happy=Math.min(100,data.happy+20);for(const v of swimmers.values())effects.push({x:v.x,y:v.y-15,until:performance.now()+2000,text:'♥'});save();render()},panel);
+            line(feeding?'Clique na água para soltar um grão.':'▪ Todos os peixes estão bem.');
         } if (tab === 'Animais')
             data.animals.forEach(a => { let p = line(species[a.id][0] + ' · '); let inp = document.createElement('input'); inp.value = a.name; inp.maxLength = 24; inp.onchange = () => { a.name = inp.value.trim() || species[a.id][0]; save(); }; p.append(inp); }); if (tab === 'Loja') {
             window.mountDeck(panel, {identity:sessionRole, balance:()=>chips,
@@ -328,8 +337,9 @@ function arcade(root, w, name) {
             data.items.forEach(d => button(dec[d.id][0] + ' · ' + (d.on ? 'Guardar' : 'Posicionar'), () => { d.on = !d.on; save(); render(); }, panel));
         } }
         function r(x, y, w, h, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); }
+        function fishLandscape(g,h){for(let y=0;y<h;y++){let t=Math.floor(y/9)*9/h;g.fillStyle=`rgb(${Math.round(43-25*t)},${Math.round(80-35*t)},${Math.round(86-33*t)})`;g.fillRect(0,y,320,1)}for(let l=0;l<3;l++){g.fillStyle=['#31535c','#25454e','#1b3741'][l];for(let x=0;x<320;x++){let y=Math.round(h*(.72+l*.13)+Math.sin(x*.025+l*2)*15+Math.sin(x*.059+l)*9+Math.sin(x*.31)*1.3);g.fillRect(x,y,1,h-y)}}}
         function frame() { if (!alive())
-            return; t += .025; let bg = g.createLinearGradient(0, 0, 0, 180); bg.addColorStop(0, '#213d4c'); bg.addColorStop(1, '#17282e'); g.fillStyle = bg; g.fillRect(0, 0, 320, 180); for (let x = 0; x < 320; x += 4)
+            return; t += .025; fishLandscape(g,180); for (let x = 0; x < 320; x += 4)
             r(x, 161 + Math.sin(x) * 2, 4, 20, '#8a7062'); for (let i = 0; i < 10; i++) {
             g.strokeStyle = '#b8d4d144';
             g.strokeRect(i * 31, 180 - (t * 18 + i * 27) % 180, 3, 3);
@@ -343,7 +353,8 @@ function arcade(root, w, name) {
             r(x - 8, y - 22, 16, 6, colors[d.id]);
             if (d.id === 2)
                 r(x - 3, y - 12, 6, 5, '#e5b16b');
-        } }); data.animals.forEach((a, i) => { let s = species[a.id], bottom = [13, 14, 20].includes(a.id), x = 160 + Math.sin(t * (bottom ? .13 : .35) + i * 2) * 125, y = bottom ? 146 : 80 + Math.sin(t + i * 2) * 35; g.save(); g.translate(x, y); g.scale(Math.cos(t * (bottom ? .13 : .35) + i * 2) > 0 ? -1 : 1, 1); if ([13, 14].includes(a.id)) {
+        } }); data.animals.forEach((a, i) => { let s=species[a.id],bottom=[13,14,20].includes(a.id),v=swimmers.get(a);if(!v){v={x:35+(i*65)%250,y:bottom?146:65+i%3*25,dir:1,cool:0};swimmers.set(a,v)}
+            let target=pellets.find(p=>p.owner===a), now=performance.now();if(target){let dx=target.x-v.x,dy=target.y-v.y,d=Math.hypot(dx,dy);if(d<9){pellets.splice(pellets.indexOf(target),1);v.cool=now+2200;effects.push({x:v.x,y:v.y-16,until:now+2000,text:'nham!'});data.food=Math.min(100,data.food+4);nom();save();if(tab==='Aquário'&&!compact)render()}else{v.x+=dx/d*.85;v.y+=dy/d*.85;v.dir=dx>0?-1:1}}else{let dx=Math.sin(t*.65+i*2)*.45;v.x+=dx;v.y+=bottom?(146-v.y)*.02:Math.cos(t*.8+i*2)*.2;if(Math.abs(dx)>.02)v.dir=dx>0?-1:1}v.x=Math.max(20,Math.min(300,v.x));v.y=Math.max(25,Math.min(150,v.y));g.save();g.translate(v.x,v.y);g.scale(v.dir,1); if ([13, 14].includes(a.id)) {
             r(-15, -6, 15, 13, s[1]);
             r(0, 0, 17, 8, s[1]);
             r(15, -4, 10, 8, s[1]);
@@ -366,9 +377,9 @@ function arcade(root, w, name) {
                 r(0, -h, 5, h * 2, s[2]);
             r(-12, -3, 4, 4, '#190b10');
             r(-12, -3, 1, 1, 'white');
-        } g.restore(); }); requestAnimationFrame(frame); }
+        } g.restore(); }); for(const p of pellets){p.y=Math.min(150,p.y+.12);r(p.x,p.y,2,2,'#d5b477')}pellets=pellets.filter(p=>p.until>performance.now());for(const e of effects){let left=e.until-performance.now();g.fillStyle='#ffda99';g.font='9px monospace';g.fillText(e.text,e.x-12,e.y-(2000-left)*.006)}effects=effects.filter(e=>e.until>performance.now());requestAnimationFrame(frame); }
         function pos(e) { let b = c.getBoundingClientRect(); return [(e.clientX - b.left) * 320 / b.width, (e.clientY - b.top) * 180 / b.height]; }
-        c.onpointerdown = e => { if (tab !== 'Inventário' || compact)
+        c.onpointerdown = e => { if(tab==='Aquário'&&feeding){let [x,y]=pos(e);let available=data.animals.filter(a=>swimmers.has(a)&&swimmers.get(a).cool<performance.now()&&!pellets.some(p=>p.owner===a));available.sort((a,b)=>Math.hypot(swimmers.get(a).x-x,swimmers.get(a).y-y)-Math.hypot(swimmers.get(b).x-x,swimmers.get(b).y-y));if(available.length)pellets.push({x:Math.max(20,Math.min(300,x)),y:Math.max(25,Math.min(150,y)),owner:available[0],until:performance.now()+20000});return;} if (tab !== 'Inventário' || compact)
             return; let [x, y] = pos(e); drag = data.items.find(d => d.on && Math.abs(d.x - x) < 25 && Math.abs(d.y - y) < 35); if (drag)
             c.setPointerCapture(e.pointerId); };
         c.onpointermove = e => { if (drag) {
@@ -594,7 +605,7 @@ function paint6(root) { root.replaceChildren(); root.classList.add('paint-ui6');
         mark(n - 480);
     if (n < 480 * 299)
         mark(n + 480);
-} g.putImageData(im, 0, 0); } c.onpointerdown = e => { let p = pos(e); if (tool === 'Conta-gotas') {
+} g.putImageData(im, 0, 0); } c.onpointerdown = e => { if(tab==='Aquário'&&feeding){let [x,y]=pos(e);let available=data.animals.filter(a=>swimmers.has(a)&&swimmers.get(a).cool<performance.now()&&!pellets.some(p=>p.owner===a));available.sort((a,b)=>Math.hypot(swimmers.get(a).x-x,swimmers.get(a).y-y)-Math.hypot(swimmers.get(b).x-x,swimmers.get(b).y-y));if(available.length)pellets.push({x:Math.max(20,Math.min(300,x)),y:Math.max(25,Math.min(150,y)),owner:available[0],until:performance.now()+20000});return;} let p = pos(e); if (tool === 'Conta-gotas') {
     color.value = '#' + Array.from(g.getImageData(...p, 1, 1).data.slice(0, 3)).map(x => x.toString(16).padStart(2, '0')).join('');
     updateColor();
     return;
