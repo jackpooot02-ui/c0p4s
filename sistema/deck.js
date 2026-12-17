@@ -387,15 +387,27 @@ to {
     style.textContent += `
 .deckshop .ds-sprite[data-pose] img { animation:none; }
 `;
+    style.textContent += `
+.deckshop .ds-body{border:3px double #b58a50}
+.deckshop .ds-water{background:#173740}
+.deckshop .ds-table{background:repeating-linear-gradient(0deg,#49372b 0 9px,#503d30 9px 11px);border-top:4px solid #b58a50}
+.deckshop .ds-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.deckshop .ds-actions button{border-color:#9b704a;padding:11px}
+.deckshop .ds-game-dialogue .ds-speech{position:relative;inset:auto;margin:8px 0;border-color:#b58a50}
+.deckshop .ds-papers{position:absolute;left:50%;top:0;width:620px;height:255px;transform:translateX(-50%);pointer-events:none}
+.deckshop .ds-paper{position:absolute;width:86px;padding:8px;background:#bba779;color:#49372b;font-size:10px;text-align:center;box-shadow:2px 3px #0004}
+.deckshop .ds-paper:before{content:'';position:absolute;top:-4px;left:30%;width:40%;height:8px;background:#e8d7a788}
+.deckshop .ds-view:has(.ds-scene.down) .ds-papers{display:none}
+`;
     root.append(style);
     root.insertAdjacentHTML('beforeend', `
-<div style="padding:10px;border-bottom:1px solid #67303d">FISH.EXE // LOJA <span style="float:right" class="chipbalance">
+<div style="padding:10px;border-bottom:1px solid #67303d">♠ DECK'S LUCKY SHOP ♥ <span style="float:right" class="chipbalance">
 </span>
 </div>
 <div class="ds-body">
 <div class="ds-view" tabindex="0" aria-label="Toque no vidro">
 <div class="ds-scene">
-<div class="ds-water">
+<div class="ds-water"><canvas class="ds-landscape" width="320" height="150" style="width:100%;height:100%;image-rendering:pixelated"></canvas>
 </div>
 <div class="ds-fish-layer" aria-hidden="true">
 </div>
@@ -421,7 +433,7 @@ to {
 </div>
 </div>
 <div style="position:absolute;top:12px;left:12px;color:#a5c7bf;font-size:9px">▪ ABERTO</div>
-<div class="ds-hint">
+<div class="ds-papers" aria-hidden="true"><div class="ds-paper" style="left:15px;top:40px;transform:rotate(-5deg)">TESTE SUA SORTE!<br>♠ ♦ ♥ ♣</div><div class="ds-paper" style="left:100px;top:145px;transform:rotate(6deg);background:#c6b66f">Não bata no vidro!!<br>— Deck</div><div class="ds-paper" style="right:15px;top:35px;transform:rotate(3deg);background:#b4bda5">PEIXINHOS<br>Encontre um amigo!</div><div class="ds-paper" style="right:100px;top:175px;transform:rotate(-7deg);background:#c6a095">Boa sorte! ♥<br>— Deck</div></div><div class="ds-hint">
 </div>
 <div class="ds-speech" hidden>
 <b style="color:#e5b16b">Deck</b>
@@ -439,6 +451,9 @@ to {
 <div class="ds-actions">
 </div>`);
     const q = s => root.querySelector(s), scene = q('.ds-scene'), sprite = q('.ds-sprite'), img = sprite.querySelector('img'), speech = q('.ds-speech'), line = q('.ds-line'), hint = q('.ds-hint'), actions = q('.ds-actions'), catalog = q('.ds-catalog'), items = q('.ds-items'), die = q('.ds-die'), player = q('.ds-player'), view = q('.ds-view');
+    function fishLandscape(g,h){for(let y=0;y<h;y++){let t=Math.floor(y/9)*9/h;g.fillStyle=`rgb(${Math.round(43-25*t)},${Math.round(80-35*t)},${Math.round(86-33*t)})`;g.fillRect(0,y,320,1)}for(let l=0;l<3;l++){g.fillStyle=['#31535c','#25454e','#1b3741'][l];for(let x=0;x<320;x++){let y=Math.round(h*(.72+l*.13)+Math.sin(x*.025+l*2)*15+Math.sin(x*.059+l)*9+Math.sin(x*.31)*1.3);g.fillRect(x,y,1,h-y)}}}
+    fishLandscape(q(".ds-landscape").getContext("2d"),150);
+    q(".ds-game-dialogue").append(speech);
     const wait = ms => new Promise(r => setTimeout(r, ms)), pick = a => a[Math.floor(Math.random() * a.length)], faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
     let busy = false, stage = 0, taps = 0, sleeping = Math.random() < .1, version = 0, pose = 'Idle';
     const path = n => new URL('arquivos/imagens/deck/' + encodeURIComponent('Deck [' + n + '].png'), location.href).href;
@@ -1549,11 +1564,14 @@ to {
         }
         const now = performance.now();
         if (now-petTime > 30000) petLevel = 0;
-        if (petLast && now-petLast.t < 1000) petDistance += Math.min(25, Math.hypot(e.clientX-petLast.x,e.clientY-petLast.y));
-        else petDistance = 0;
-        petLast = {x:e.clientX,y:e.clientY,t:now};
-        if (petDistance < 85) return;
-        petDistance = 0; petLast = null; petTime = now;
+        if (!petLast || now-petLast.t > 1800) { petLast={x:e.clientX,t:now,anchor:e.clientX,dir:0,count:0}; return; }
+        const delta=e.clientX-petLast.anchor;
+        petLast.t=now;
+        const direction=Math.sign(delta);
+        if (Math.abs(delta)<r.width*.32 || direction===petLast.dir) return;
+        petLast.anchor=e.clientX; petLast.dir=direction;
+        if (++petLast.count<3) return;
+        petDistance=0; petLast=null; petTime=now;
         unlockDeckAudio();
         if (petLevel >= petScenes.length) { closeShop('Blush','PRONTO! A loja tá fechada!'); return; }
         talk(petScenes[petLevel++]);
@@ -1632,7 +1650,7 @@ to {
         if (valid(v))
             scheduleSpace();
     } }
-    async function back() { busy = true; buttons([]); speech.hidden = true; die.classList.remove('drop'); player.style.opacity = 0; scene.classList.remove('down'); sprite.classList.remove('lean'); sprite.classList.add('up'); await wait(2700); view.append(speech); speech.classList.remove('high'); await say(choose('close')); stage = 1; busy = false; main(); }
+    async function back() { busy = true; buttons([]); speech.hidden = true; die.classList.remove('drop'); player.style.opacity = 0; scene.classList.remove('down'); sprite.classList.remove('lean'); sprite.classList.add('up'); await wait(2700); q(".ds-game-dialogue").append(speech); speech.classList.remove('high'); await say(choose('close')); stage = 1; busy = false; main(); }
     // Idle dialogue: never interrupt a game or another interaction.
     const idleTimer = setInterval(() => {
         if (!root.isConnected) { clearInterval(idleTimer); return; }
