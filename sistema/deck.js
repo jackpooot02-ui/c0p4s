@@ -90,7 +90,7 @@ window.mountDeck = function (host, api) {
     transform:translate(-50%,0)
 }
 .deckshop .ds-sprite.lean {
-    transform:translate(-50%,20px) rotate(3deg)
+    transform:translate(-50%,20px) rotate(0deg)
 }
 .deckshop .ds-die {
     position:absolute;
@@ -449,7 +449,7 @@ to {
             task.then(result => { if (!result)
                 poseCache.delete(n); });
     } return poseCache.get(n); }
-    async function setPose(n) { n = ({Pull:'Side Look',Push:'Side Look',Lean:'Idle','Lean Curious':'Confused','Grab Dice':'Side Look','Throw Dice':'Serious','Lean Happy':'Happy','Lean Annoyed':'Annoyed','Lean Confused':'Confused',Squeezed:'Annoyed','Push Left':'Angry','Push Right':'Angry',Relieved:'Happy'})[n] || n; pose = n; const request = ++poseRequest, label = sprite.querySelector('span'); label.textContent = 'Deck [' + n + '].png'; label.title = label.textContent; const exact = await loadPose(n); const loaded = exact || await loadPose('Idle'); if (request !== poseRequest || !root.isConnected)
+    async function setPose(n) { n = ({Pull:'Side Look',Push:'Side Look',Lean:'Idle','Lean Curious':'Confused','Grab Dice':'Side Look','Throw Dice':'Serious','Lean Happy':'Happy','Lean Annoyed':'Annoyed','Lean Confused':'Confused',Squeezed:'Annoyed','Push Left':'Angry','Push Right':'Angry',Relieved:'Happy'})[n] || n; if (pose === n && sprite.dataset.pose === n && sprite.classList.contains('loaded')) return; pose = n; const request = ++poseRequest, label = sprite.querySelector('span'); label.textContent = 'Deck [' + n + '].png'; label.title = label.textContent; const exact = await loadPose(n); const loaded = exact || await loadPose('Idle'); if (request !== poseRequest || !root.isConnected)
         return; sprite.dataset.pose = n; if (loaded) {
         const visible = sprite.querySelector('img');
         const next = loaded.cloneNode();
@@ -511,7 +511,7 @@ to {
         r(-12, -3, 4, 4, '#190b10');
         r(-12, -3, 1, 1, 'white');
         fishLayer.append(c);
-        if (stage === 1 && !busy && Math.random() < .25) talk(choose('fish'));
+        if (stage === 1 && !busy && !upset() && Date.now()-lastInteraction > 12000 && Math.random() < .25) talk(choose('fish'));
         const right = Math.random() < .5, width = fishLayer.clientWidth, start = right ? -55 : width + 55, end = right ? width + 55 : -55, flip = right ? -1 : 1;
         const anim = c.animate([0, .25, .5, .75, 1].map((t, i) => ({ transform: `translate(${start + (end - start) * t}px,${[0, -5, 0, 5, 0][i]}px) scaleX(${flip})`, offset: t })), { duration: 9000 + Math.random() * 6000, easing: 'linear' });
         anim.onfinish = () => c.remove();
@@ -1414,32 +1414,31 @@ to {
         lastDialogue.set(group, entry);
         return entry;
     }
-    const facialPairs = { Idle: ['Idle','Talk'], Talk: ['Idle','Talk'], Happy: ['Happy','Happy Talk'], 'Happy Talk': ['Happy','Happy Talk'], Serious: ['Serious','Serious Talk'], 'Serious Talk': ['Serious','Serious Talk'] };
+    // A sprite belongs to a sentence, not to a mouth-animation frame.
     let lastInteraction = Date.now(), glassCount = 0, lastGlass = 0, lossStreak = 0;
+    const upset = () => ['Annoyed','Angry','Holding Tears','Distressed'].includes(pose);
     async function say(entry, v = version) {
         const [emotion, text] = Array.isArray(entry) ? entry : ['Talk', entry];
-        const pair = facialPairs[emotion];
         lastInteraction = Date.now();
         speech.hidden = false;
         line.textContent = '';
-        await setPose(pair ? pair[0] : emotion);
+        const previous = pose;
+        if (pose !== emotion || !sprite.classList.contains('loaded')) await setPose(emotion);
         if (!valid(v)) return;
-        if (['Angry','Annoyed','Happy','Happy Talk'].includes(emotion)) {
-            const height = emotion === 'Angry' ? 12 : 7;
-            sprite.querySelector('img').animate([{transform:'translateY(0)'},{transform:`translateY(-${height}px)`},{transform:'translateY(0)'}], {duration:360,iterations:emotion.startsWith('Happy')?2:1});
+        if (previous !== emotion && ['Angry','Annoyed','Happy','Happy Talk'].includes(emotion)) {
+            const height = emotion === 'Angry' ? 10 : 5;
+            sprite.querySelector('img').animate([{transform:'translateY(0)'},{transform:`translateY(-${height}px)`},{transform:'translateY(0)'}], {duration:850,iterations:1,easing:'ease-in-out'});
         }
-        let nextFrame = 0, open = false;
-        for (const c of text) {
+        for (let i = 0; i < text.length; i++) {
             if (!valid(v)) return;
+            const c = text[i];
             line.textContent += c;
-            if (pair && (Date.now() >= nextFrame || /[,.!?…]/.test(c))) {
-                open = /[,.!?…]/.test(c) ? false : !open;
-                setPose(pair[open ? 1 : 0]);
-                nextFrame = Date.now() + 100 + Math.random()*80;
-            }
-            await wait(/[,.!?…]/.test(c) ? 120 : 26);
+            const end = /[.!?…]/.test(c) && !/[.!?…]/.test(text[i+1] || '');
+            await wait(end ? 480 : /[,;:]/.test(c) ? 180 : 42);
         }
-        if (valid(v)) await setPose(pair ? pair[0] : emotion);
+        // Keep the expression visible after the sentence ends.
+        await wait(650);
+        lastInteraction = Date.now();
     }
     function buttons(list) { actions.replaceChildren(); for (const [label, fn] of list) {
         const b = document.createElement('button');
@@ -1449,7 +1448,7 @@ to {
         actions.append(b);
     } }
     function main() { buttons([['Comprar', shop], ['Conversar', () => talk(choose('casual'))], ['Jogar', play], ['Despedir-se', async () => { busy = true; await say(choose('bye')); await wait(1200); speech.hidden = true; catalog.classList.remove('open'); sprite.classList.remove('up'); stage = 0; sleeping = false; taps = 0; hint.hidden = false; hint.textContent = 'Toque no vidro.'; buttons([]); busy = false; }]]); }
-    async function talk(s) { busy = true; await say(s); await wait(1200); if (root.isConnected) setPose('Idle'); busy = false; scheduleSpace(); }
+    async function talk(s) { busy = true; await say(s); await wait(1200); busy = false; scheduleSpace(); }
     hint.textContent = sleeping ? 'z Z z... · Toque no vidro.' : 'Toque no vidro.';
     q('.chipbalance').textContent = '◆ ' + api.balance();
     async function tap() { if (busy)
@@ -1461,7 +1460,7 @@ to {
         hint.textContent = 'Hm...? Toque novamente.';
         return;
     } busy = true; hint.hidden = true; setPose(sleeping ? 'Sleepy' : 'Idle'); sprite.classList.add('up'); await wait(850); if (!root.isConnected)
-        return; await say(sleeping ? choose('wake') : stats.wins + stats.losses + stats.ties > 0 && Math.random()<.45 ? choose('return') : choose('greet')); await wait(300); stage = 1; busy = false; setPose('Idle'); main(); scheduleSpace(); }
+        return; await say(sleeping ? choose('wake') : stats.wins + stats.losses + stats.ties > 0 && Math.random()<.45 ? choose('return') : choose('greet')); await wait(300); stage = 1; busy = false; main(); scheduleSpace(); }
     view.onclick = e => { if (!e.target.closest('.ds-speech'))
         tap(); };
     view.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') {
@@ -1470,7 +1469,6 @@ to {
     } };
     function fill() { items.replaceChildren(); const close = document.createElement('button'); close.textContent = 'CATÁLOGO ×'; close.onclick = () => { if (!busy) {
         busy = true;
-        setPose('Push');
         catalog.classList.remove('open');
         wait(300).then(() => { if (root.isConnected)
             talk(choose('close')); });
@@ -1482,13 +1480,13 @@ to {
         items.append(b);
     } }
     async function shop() { busy = true; await say(choose('open')); if (!root.isConnected)
-        return; setPose('Pull'); fill(); catalog.classList.add('open'); await wait(300); setPose('Idle'); busy = false; scheduleSpace(); }
-    async function play() { busy = true; buttons([]); catalog.classList.remove('open'); let v = ++version; await say(choose('bet'), v); await say(choose('prepare'), v); await wait(400); if (!valid(v))
+        return; fill(); catalog.classList.add('open'); await wait(900); busy = false; scheduleSpace(); }
+    async function play() { busy = true; buttons([]); catalog.classList.remove('open'); let v = ++version; await say(choose('bet'), v); await say([pose, 'Espera aí. Vou pegar meu dado.'], v); await wait(400); if (!valid(v))
         return; speech.hidden = true; sprite.classList.remove('up', 'lean'); await wait(900); if (!valid(v))
         return; scene.classList.add('down'); await wait(2750); if (!valid(v))
         return; die.classList.add('drop'); await wait(3150); if (!valid(v))
-        return; setPose('Lean'); sprite.classList.add('lean'); await wait(850); if (!valid(v))
-        return; player.style.opacity = 1; q('.ds-game-dialogue').append(speech); speech.classList.remove('high'); await say('Pronto. Vamos ver quem tem mais sorte.', v); stage = 2; busy = false; gameButtons(); scheduleSpace(); }
+        return; sprite.classList.add('lean'); await wait(850); if (!valid(v))
+        return; player.style.opacity = 1; q('.ds-game-dialogue').append(speech); speech.classList.remove('high'); await say([pose, 'Pronto. Vamos ver quem tem mais sorte.'], v); stage = 2; busy = false; gameButtons(); scheduleSpace(); }
     function gameButtons() { buttons([['Lançar dados', roll], ['Voltar ao atendimento', back]]); }
     const pips = { 1: [[8, 8]], 2: [[4, 4], [12, 12]], 3: [[4, 4], [8, 8], [12, 12]], 4: [[4, 4], [12, 4], [4, 12], [12, 12]], 5: [[4, 4], [12, 4], [8, 8], [4, 12], [12, 12]], 6: [[4, 4], [12, 4], [4, 8], [12, 8], [4, 12], [12, 12]] };
     function drawDie(el, n, wet) { const c = el.getContext('2d'); c.clearRect(0, 0, 18, 18); c.fillStyle = wet ? '#193c50' : '#24262a'; c.fillRect(2, 0, 14, 18); c.fillRect(0, 2, 18, 14); c.fillStyle = wet ? '#b7dce8' : '#f6f4ed'; c.fillRect(2, 1, 14, 16); c.fillRect(1, 2, 16, 14); c.fillStyle = wet ? '#76a9c0' : '#c7c9c4'; c.fillRect(2, 16, 14, 1); c.fillRect(16, 2, 1, 14); c.fillStyle = wet ? '#203e53' : '#202328'; for (const [x, y] of pips[n])
@@ -1512,7 +1510,6 @@ to {
         return;
     } drawDie(el, n, wet); }
     async function roll() { busy = true; const v = version, a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); try {
-        setPose('Lean Curious');
         await say(choose('player'), v);
         if (!valid(v))
             return;
@@ -1520,13 +1517,11 @@ to {
         await wait(450);
         if (!valid(v))
             return;
-        setPose('Grab Dice');
         root.querySelectorAll('.ds-hand').forEach(h => h.classList.add('active'));
         await say(choose('deck'), v);
         await wait(1700);
         if (!valid(v))
             return;
-        setPose('Throw Dice');
         root.querySelectorAll('.ds-hand').forEach(h => h.classList.remove('active'));
         rollBubbles();
         await animateDie(die, a, true, v);
@@ -1539,7 +1534,6 @@ to {
         else
             stats.ties++;
         remember();
-        setPose(a > b ? 'Lean Happy' : a < b ? 'Lean Annoyed' : 'Lean Confused');
         lossStreak = a < b ? lossStreak + 1 : 0; await say(choose(a > b ? 'win' : a < b ? (lossStreak >= 3 ? 'streak' : 'lose') : 'tie'), v);
     }
     finally {
@@ -1547,16 +1541,24 @@ to {
         if (valid(v))
             scheduleSpace();
     } }
-    async function back() { busy = true; buttons([]); speech.hidden = true; die.classList.remove('drop'); player.style.opacity = 0; scene.classList.remove('down'); sprite.classList.remove('lean'); sprite.classList.add('up'); setPose('Idle'); await wait(2700); view.append(speech); speech.classList.remove('high'); await say(choose('close')); stage = 1; busy = false; main(); }
+    async function back() { busy = true; buttons([]); speech.hidden = true; die.classList.remove('drop'); player.style.opacity = 0; scene.classList.remove('down'); sprite.classList.remove('lean'); sprite.classList.add('up'); await wait(2700); view.append(speech); speech.classList.remove('high'); await say(choose('close')); stage = 1; busy = false; main(); }
     // Idle dialogue: never interrupt a game or another interaction.
     const idleTimer = setInterval(() => {
         if (!root.isConnected) { clearInterval(idleTimer); return; }
-        if (stage === 1 && !busy && root.offsetWidth && !document.hidden && Date.now()-lastInteraction > 45000) talk(choose('idle'));
+        if (stage === 1 && !busy && root.offsetWidth && !document.hidden && !upset() && Date.now()-lastInteraction > 45000) talk(choose('idle'));
     }, 5000);
     // V0.12.1 — Personal Space. Only the live shop can resize its own window.
     const win = root.closest('.window'), desk = win?.parentElement;
     let squeezeCount = 0, spaceTimer, pushing = false, lastAttempt = 0;
-    const complaints = ['Hm...? Tá meio apertado aqui.', 'De novo? Sério?', 'Tá tentando me colocar numa lata de sardinha?', 'Isso virou um jogo, por acaso?', 'Justo.'];
+    // Each resize is a coherent mini-scene; never mix unrelated pools.
+    const squeezeScenes = [
+        [['Confused','Hm...? Tá meio apertado aqui.'], ['Confused','Espera aí. Preciso de mais espaço.'], ['Serious','Pronto. Assim consigo me mexer.']],
+        [['Annoyed','De novo? Sério?'], ['Annoyed','Vou abrir isso de novo.'], ['Annoyed','Não aperta mais, tá?']],
+        [['Angry','Tá tentando me colocar numa lata de sardinha?'], ['Angry','Eu preciso de espaço!'], ['Annoyed','Pronto. Deixa assim.']],
+        [['Annoyed','Isso virou um jogo, por acaso?'], ['Annoyed','Lá vou eu de novo.'], ['Annoyed','Não tem graça.']],
+        [['Angry','Você não vai parar?'], ['Angry','EI! Vou abrir isso!'], ['Annoyed','Já chega, tá?']],
+        [['Holding Tears','Por favorzinho...?'], ['Holding Tears','Só preciso de um pouco de espaço.'], ['Holding Tears','Não faz isso de novo, por favor.']]
+    ];
     const grip = document.createElement('div');
     grip.hidden = true;
     grip.style.cssText = 'position:absolute;top:42%;width:22px;height:34px;background:#315e5b;border:1px dashed #83aaa1;z-index:8;pointer-events:none';
@@ -1575,23 +1577,21 @@ to {
         busy = true;
         lastAttempt = Date.now();
         squeezeCount++;
-        const v = version, oldPose = pose, oldTransform = sprite.style.transform;
+        const v = version, oldTransform = sprite.style.transform;
+        const sequence = squeezeScenes[Math.min(squeezeCount-1, squeezeScenes.length-1)];
         const active = () => valid(v) && !win.hidden && !win.dataset.closing && !win.classList.contains('max') && root.offsetWidth > 0 && !dragging;
         let anim;
         try {
-            setPose('Squeezed');
-            await say(dialogues.squeeze[Math.min(squeezeCount - 1, dialogues.squeeze.length-1)], v);
+            await say(sequence[0], v);
             await wait(1800);
             if (!active())
                 return;
             const width = win.offsetWidth, left = win.offsetLeft, nextWidth = Math.min(target, desk.clientWidth), nextLeft = Math.max(0, Math.min(left, desk.clientWidth - nextWidth));
             const leftPush = nextLeft < left;
-            setPose(leftPush ? 'Push Left' : 'Push Right');
             grip.style.left = leftPush ? '0' : 'auto';
             grip.style.right = leftPush ? 'auto' : '0';
             grip.hidden = false;
-            sprite.style.transform = stage === 2 ? 'translate(-50%,0) rotate(' + (leftPush ? -7 : 7) + 'deg)' : 'translate(-50%,0) rotate(' + (leftPush ? -7 : 7) + 'deg)';
-            await say(choose('push'), v); await wait(900);
+            await say(sequence[1], v); await wait(900);
             if (!active())
                 return;
             const start = performance.now(), duration = document.documentElement.classList.contains('motion-off') ? 0 : 1500;
@@ -1606,15 +1606,12 @@ to {
                 return;
             grip.hidden = true;
             sprite.style.transform = oldTransform;
-            setPose('Relieved');
-            await say(choose('relief'), v);
+            await say(sequence[2], v);
             await wait(300);
         }
         finally {
             grip.hidden = true;
             sprite.style.transform = oldTransform;
-            if (root.isConnected)
-                setPose(stage === 2 ? 'Lean' : oldPose);
             pushing = false;
             busy = false;
             lastAttempt = Date.now();
