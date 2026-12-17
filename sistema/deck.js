@@ -1,4 +1,4 @@
-/* C0P4S — V0.12.6 Deck Personality */
+/* C0P4S — V0.12.9 Personal Boundaries */
 window.mountDeck = function (host, api) {
     const root = document.createElement('section');
     root.className = 'deckshop';
@@ -144,7 +144,8 @@ window.mountDeck = function (host, api) {
     background:#0a141be8;
     border:1px solid #527c7b;
     color:#d4e2d8;
-    line-height:1.6
+    line-height:1.6;
+    transition:opacity .26s ease
 }
 .deckshop .ds-speech.high {
     bottom:auto;
@@ -361,7 +362,8 @@ to {
     background:#0a141be8;
     border:1px solid #527c7b;
     color:#d4e2d8;
-    line-height:1.6
+    line-height:1.6;
+    transition:opacity .26s ease
 }
 
 `;
@@ -1417,7 +1419,49 @@ to {
     // A sprite belongs to a sentence, not to a mouth-animation frame.
     let lastInteraction = Date.now(), glassCount = 0, lastGlass = 0, lossStreak = 0;
     const upset = () => ['Annoyed','Angry','Holding Tears','Distressed'].includes(pose);
+    // V0.12.8 — underwater audio and automatic dialogue dismissal.
+    let dismissTimer, dialogueToken = 0, lastVoice = 0;
+    function deckSound(kind) {
+        try {
+            if (typeof prefs !== 'undefined' && (!prefs.interaction || !prefs.volume)) return;
+            if (typeof tone !== 'function') return;
+            if (kind === 'glass') {
+                tone([[0,240],[.12,185],[1,135]], 0, .23, 'sine', .16);
+                tone([[0,510],[1,385]], 0, .12, 'triangle', .035);
+            } else {
+                const now = performance.now();
+                if (now-lastVoice < 65) return;
+                lastVoice = now;
+                const pitch = 230 + Math.random()*55;
+                tone([[0,pitch],[1,pitch*.88]], 0, .055, 'triangle', .022);
+            }
+        } catch (_) { /* Audio is optional; dialogue must remain usable. */ }
+    }
+    function unlockDeckAudio() {
+        if (typeof unlock === 'function') unlock();
+    }
+    function dismissDialogue(v, token) {
+        clearTimeout(dismissTimer);
+        dismissTimer = setTimeout(function finish() {
+            if (!valid(v) || token !== dialogueToken || speech.hidden) return;
+            if (busy || pushing || closingShop || stage === 0) {
+                dismissTimer = setTimeout(finish, 250);
+                return;
+            }
+            speech.style.opacity = '0';
+            dismissTimer = setTimeout(() => {
+                if (!valid(v) || token !== dialogueToken) return;
+                if (busy || pushing) { speech.style.opacity = '1'; dismissDialogue(v, token); return; }
+                speech.hidden = true;
+                speech.style.opacity = '1';
+                setPose('Idle');
+            }, 260);
+        }, 4000);
+    }
     async function say(entry, v = version) {
+        clearTimeout(dismissTimer);
+        const token = ++dialogueToken;
+        speech.style.opacity = '1';
         const [emotion, text] = Array.isArray(entry) ? entry : ['Talk', entry];
         lastInteraction = Date.now();
         speech.hidden = false;
@@ -1434,8 +1478,10 @@ to {
             const c = text[i];
             line.textContent += c;
             const end = /[.!?…]/.test(c) && !/[.!?…]/.test(text[i+1] || '');
-            await wait(end ? 480 : /[,;:]/.test(c) ? 180 : 42);
+            if (/[\p{L}\p{N}]/u.test(c)) deckSound('voice');
+            await wait(end ? 320 : /[,;:]/.test(c) ? 130 : 30);
         }
+        dismissDialogue(v, token);
         // Keep the expression visible after the sentence ends.
         await wait(650);
         lastInteraction = Date.now();
@@ -1443,7 +1489,7 @@ to {
     function buttons(list) { actions.replaceChildren(); for (const [label, fn] of list) {
         const b = document.createElement('button');
         b.textContent = label;
-        b.onclick = () => { if (!busy && root.isConnected)
+        b.onclick = () => { unlockDeckAudio(); if (!busy && root.isConnected)
             fn(); };
         actions.append(b);
     } }
@@ -1451,9 +1497,14 @@ to {
     async function talk(s) { busy = true; await say(s); await wait(1200); busy = false; scheduleSpace(); }
     hint.textContent = sleeping ? 'z Z z... · Toque no vidro.' : 'Toque no vidro.';
     q('.chipbalance').textContent = '◆ ' + api.balance();
-    async function tap() { if (busy)
+    async function tap() {
+        if (stage !== 2) {
+            unlockDeckAudio();
+            deckSound('glass');
+        }
+        if (busy)
         return; if (stage === 1) {
-        glassCount = Date.now()-lastGlass < 20000 ? glassCount+1 : 1; lastGlass=Date.now(); talk(glassCount>3 ? dialogues.excess[Math.min(glassCount-4, dialogues.excess.length-1)] : choose('glass'));
+        glassCount = Date.now()-lastGlass < 30000 ? glassCount+1 : 1; lastGlass=Date.now(); if (glassCount >= 12) { await closeShop('Angry','Já chega! A loja tá fechada!'); return; } talk(glassCount>3 ? dialogues.excess[Math.min(glassCount-4, dialogues.excess.length-1)] : choose('glass'));
         return;
     } if (stage)
         return; if (sleeping && ++taps === 1) {
@@ -1467,6 +1518,46 @@ to {
         e.preventDefault();
         tap();
     } };
+    // Personal boundaries: deliberate strokes over the head, not passive hover.
+    let petLevel = 0, petDistance = 0, petLast = null, petTime = 0, closingShop = false;
+    const petScenes = [
+        ['Confused', 'Hm...? Você está tentando fazer carinho em mim?'],
+        ['Blush', 'Eu nem sou tão adorável assim...'],
+        ['Blush', 'Não tô com vergonha! Você que tá! Não- Aahh, deixa pra lá!']
+    ];
+    async function closeShop(emotion, text) {
+        if (closingShop || !root.isConnected) return;
+        closingShop = true;
+        busy = true;
+        clearTimeout(dismissTimer);
+        await say([emotion, text]);
+        await wait(1000);
+        if (!root.isConnected) return;
+        const close = root.closest('.window')?.querySelector('.bar button[aria-label="Fechar"]');
+        if (close) close.click();
+        else { closingShop = false; busy = false; }
+    }
+    view.addEventListener('pointerleave', () => { petLast = null; petDistance = 0; });
+    view.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || e.buttons || stage !== 1 || busy || pushing || closingShop || !sprite.classList.contains('up')) {
+            petLast = null; petDistance = 0; return;
+        }
+        const r = img.getBoundingClientRect();
+        const x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height;
+        if (!r.width || x < .18 || x > .82 || y < .05 || y > .55 || e.target.closest('.ds-speech')) {
+            petLast = null; petDistance = 0; return;
+        }
+        const now = performance.now();
+        if (now-petTime > 30000) petLevel = 0;
+        if (petLast && now-petLast.t < 650) petDistance += Math.min(25, Math.hypot(e.clientX-petLast.x,e.clientY-petLast.y));
+        else petDistance = 0;
+        petLast = {x:e.clientX,y:e.clientY,t:now};
+        if (petDistance < 180) return;
+        petDistance = 0; petLast = null; petTime = now;
+        unlockDeckAudio();
+        if (petLevel >= petScenes.length) { closeShop('Blush','PRONTO! A loja tá fechada!'); return; }
+        talk(petScenes[petLevel++]);
+    });
     function fill() { items.replaceChildren(); const close = document.createElement('button'); close.textContent = 'CATÁLOGO ×'; close.onclick = () => { if (!busy) {
         busy = true;
         catalog.classList.remove('open');
@@ -1577,6 +1668,7 @@ to {
         busy = true;
         lastAttempt = Date.now();
         squeezeCount++;
+        if (squeezeCount >= 7) { pushing = false; await closeShop('Angry','Eu avisei! A loja tá fechada!'); return; }
         const v = version, oldTransform = sprite.style.transform;
         const sequence = squeezeScenes[Math.min(squeezeCount-1, squeezeScenes.length-1)];
         const active = () => valid(v) && !win.hidden && !win.dataset.closing && !win.classList.contains('max') && root.offsetWidth > 0 && !dragging;
@@ -1631,6 +1723,7 @@ to {
             cleanup.disconnect();
             clearTimeout(spaceTimer);
             clearTimeout(fishTimer);
+            clearTimeout(dismissTimer);
             win.removeEventListener('pointerdown', down);
             window.removeEventListener('pointerup', up);
             window.removeEventListener('pointercancel', up);
