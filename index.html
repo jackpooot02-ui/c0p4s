@@ -827,7 +827,7 @@ body.creator-pending #card-slot,body.creator-pending #card-rotation{animation:no
             if (Array.isArray(saved)) files.forEach((f,i) => { if(typeof saved[i]==='boolean') f.blocked=saved[i]; });
         } catch (_) {}
         const desktopFrame = $('desktop-frame');
-        desktopFrame.src = "desktop.html?v=0140a2";
+        desktopFrame.src = "desktop.html?v=0140a3";
         window.copasSession = {
             list: () => files.map(({name,blocked})=>({name,blocked})),
             read: name => {const f=files.find(f=>f.name===name);return f?f.content:null;},
