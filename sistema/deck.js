@@ -402,7 +402,7 @@ to {
     style.textContent += `
 .deckshop .ds-view > .ds-speech{bottom:12px;top:auto;z-index:9;max-height:100px;overflow:auto}
 .deckshop .ds-chat{padding:8px;border-top:1px solid #67303d;display:grid;gap:7px}
-.deckshop .ds-chat-log{max-height:110px;overflow:auto;color:#d4e2d8;line-height:1.5;overflow-wrap:anywhere}
+.deckshop .ds-chat[hidden]{display:none!important}
 .deckshop .ds-chat-topics{display:flex;flex-wrap:wrap;gap:5px}
 .deckshop .ds-chat-form{display:flex;gap:5px}
 .deckshop .ds-chat-form input{flex:1;min-width:0;background:#10090d;color:#d4e2d8;border:1px solid #527c7b;padding:8px;font:12px monospace}
@@ -1518,47 +1518,32 @@ to {
         actions.append(b);
     } }
 
-    const chat = q('.ds-chat'), chatKey = key + '.conversation.v1';
-    let history = [];
-    try { const h = JSON.parse(localStorage.getItem(chatKey) || '[]'); if(Array.isArray(h)) history=h.filter(x=>x && typeof x.text==='string' && ['Você','Deck'].includes(x.who)).slice(-100); } catch (_) {}
+    const chat = q('.ds-chat');
+    try { localStorage.removeItem(key + '.conversation.v1'); } catch (_) {}
     const topics = [
-        {id:'hello',label:'Como você está?',match:/como (voce|vc|ce) (esta|ta)|tudo bem/, replies:[['Happy','Tô bem! E você?'],['Talk','Melhor agora que tenho companhia.']]},
-        {id:'fish',label:'Sobre os peixes',match:/peix|aquario|agua/,replies:[['Happy Talk','Gosto de ver os peixinhos passando. Você tem um favorito?']]},
-        {id:'bet',label:'Sobre apostas',match:/apost|dado|cartas|sorte|jogos/,replies:[['Happy Talk','Eu adoro apostas! Qual é seu jogo favorito?']]},
-        {id:'shop',label:'Sobre a loja',match:/loja|compr|vend|fichas/,replies:[['Talk','Pode ficar aqui mesmo sem comprar nada, sabia?']]},
-        {id:'origin',label:'Você sempre foi assim?',match:/passado|origem|vida anterior|sempre foi|identidade|copas|c0p4s|memoria|lembr/,replies:[['Confused','Eu não lembro de muita coisa de antes. Por que você pergunta?']]},
-        {id:'instinct',label:'Quem te ensinou a apostar?',match:/ensinou|aprendeu|desde quando/,replies:[['Confused','Não sei... Parece que eu sempre soube.']]},
-        {id:'lucian',label:'Sobre Lucian',match:/lucian|pai|familia/,replies:[['Happy','Lucian cuida de mim. Por que quer saber dele?']]}
+      {id:'hello',label:'Como você está?',match:/como (voce|vc|ce) (esta|ta)|tudo bem/,replies:[['Happy','Estou bem! Quer jogar comigo?']]},
+      {id:'fish',label:'Sobre os peixes',match:/peix|aquario|agua/,replies:[['Happy Talk','Você já escolheu seu peixinho favorito?']]},
+      {id:'bet',label:'Sobre apostas',match:/apost|dado|cartas|sorte|jogos/,replies:[['Happy Talk','Quer apostar? Eu deixo você escolher o jogo!']]},
+      {id:'shop',label:'Sobre a loja',match:/loja|compr|vend|fichas/,replies:[['Talk','Pode ficar aqui mesmo sem comprar nada!']]},
+      {id:'hunter',label:'Sobre Hunter',match:/hunter|professor|saudade/,replies:[['Talk','O professor sabe um monte de coisas!'],['Talk','Queria mostrar a loja para ele. Faz tempo que não o vejo.']]},
+      {id:'checkup',label:'Sobre os check-ups',match:/check.?up|agulha|exame/,replies:[['Talk','O C0P4S disse que não preciso mais fazer check-ups!'],['Confused','Eu ficava bem quietinho. Era assim que se fazia, não era?']]},
+      {id:'instinct',label:'Quem te ensinou a apostar?',match:/ensinou.*apost|aprendeu.*jog|aprendeu.*apost|desde quando/,replies:[['Confused','Não sei! Acho que sempre soube.']]},
+      {id:'curtains',label:'Sobre as cortinas',match:/cortina|escuro|veu/,replies:[['Talk','O professor conseguiu fechar as cortinas! Por isso fica escuro às vezes.']]},
+      {id:'c0p4s',label:'Sobre C0P4S',match:/c0p4s/,replies:[['Happy','Eu converso com ele! Ele sabe um monte de coisas.']]},
+      {id:'p3',label:'Sobre P3',match:/\bp3\b/,replies:[['Confused','O professor disse que ele era perigoso... Mas o C0P4S diz que não.'],['Confused','Ele está aqui agora?']]}
     ];
-    const normalize = t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    const available = t=>!['origin','instinct','lucian'].includes(t.id) || (api.deckTopics?.() || []).includes(t.id);
-    let previousTopic = '';
-    function answer(text){
-        const n=normalize(text), matched=[...topics].reverse().find(t=>t.match.test(n));
-        if(matched){if(!available(matched))return ['Confused','Hm...? Não sei muito sobre isso.']; previousTopic=matched.id; return pick(matched.replies);}
-        if(/^(oi|ola|opa|e ai|hey)[!?. ]*$/.test(n))return ['Happy Talk','Opa!'];
-        if(/obrigad|valeu/.test(n))return ['Happy','De nada!'];
-        if(/desculp/.test(n))return ['Talk','Tudo bem.'];
-        if(/^(sim|nao|talvez)[!?. ]*$/.test(n) && previousTopic)return ['Talk','Entendi. Quer me contar mais?'];
-        return ['Confused','Hm...? Pode me explicar melhor?'];
-    }
-    function logChat(who,text){history.push({who,text});history=history.slice(-100);try{localStorage.setItem(chatKey,JSON.stringify(history));}catch(_){} }
+    const normalize=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const available=t=>['hello','fish','bet','shop'].includes(t.id)||(api.deckTopics?.()||[]).includes(t.id);
+    const blocked=n=>/\b(morreu|morto|morte|falecido|lobotomia|sequestr|experimento|simulacao|lucian|copas|identidade anterior|vida anterior|apagou.*memoria|dentro.*sistema|p3.*(seu pai|teu pai)|hunter.*(machuc|mentiu|engan|tortur|modific)|veu.*(acabou|destruid))/.test(n);
+    function answer(text){const n=normalize(text);const matched=[...topics].reverse().find(t=>t.match.test(n));if(matched)return available(matched)?pick(matched.replies):['Confused','Hm...? Por que você quer saber disso?'];if(/^(oi|ola|opa|e ai|hey)[!?. ]*$/.test(n))return ['Happy Talk','Opa!'];if(/obrigad|valeu/.test(n))return ['Happy','De nada!'];if(/desculp/.test(n))return ['Talk','Tudo bem.'];if(/fof|bonit|legal/.test(n))return ['Happy','Hehe! Obrigado!'];if(/idade|quantos anos/.test(n))return ['Happy','Cinco!'];if(/nome/.test(n))return ['Happy','Deck! Eu mesmo escolhi.'];return ['Confused','Hm...? Pode me explicar melhor?'];}
     function openConversation(){
-        catalog.classList.remove('open');stage=3;chat.hidden=false;clearTimeout(dismissTimer);buttons([]);chat.replaceChildren();
-        const log=document.createElement('div');log.className='ds-chat-log';log.setAttribute('aria-live','polite');
-        const choices=document.createElement('div');choices.className='ds-chat-topics';
-        const form=document.createElement('form');form.className='ds-chat-form';
-        const input=document.createElement('input');input.placeholder='Escreva para Deck...';input.maxLength=500;input.setAttribute('aria-label','Mensagem para Deck');
-        const send=document.createElement('button');send.textContent='Enviar';send.type='submit';form.append(input,send);
-        const backButton=document.createElement('button');backButton.textContent='Voltar ao atendimento';
-        chat.append(log,choices,form,backButton);
-        function renderLog(){log.replaceChildren();for(const h of history.slice(-30)){const row=document.createElement('div');row.textContent=h.who+': '+h.text;log.append(row);}log.scrollTop=log.scrollHeight;}
-        function refreshTopics(){choices.replaceChildren();for(const t of topics.filter(available)){const b=document.createElement('button');b.textContent=t.label;b.onclick=()=>submit(t.label,t);choices.append(b);}}
-        async function submit(text,topic){if(busy||stage!==3||!text.trim())return;unlockDeckAudio();busy=true;input.value='';send.disabled=backButton.disabled=true;logChat('Você',text);renderLog();try{const reply=topic&&available(topic)?(previousTopic=topic.id,pick(topic.replies)):answer(text);await say(reply);if(root.isConnected){logChat('Deck',reply[1]);renderLog();}}finally{busy=false;send.disabled=backButton.disabled=false;refreshTopics();}}
-        form.onsubmit=e=>{e.preventDefault();submit(input.value);};
-        backButton.onclick=()=>{if(busy)return;stage=1;chat.hidden=true;clearTimeout(dismissTimer);speech.hidden=true;main();scheduleSpace();};
-        chat.addEventListener('pointerenter',refreshTopics,{once:true});
-        renderLog();refreshTopics();input.focus();
+      catalog.classList.remove('open');stage=3;chat.hidden=false;clearTimeout(dismissTimer);buttons([]);chat.replaceChildren();
+      const warning=document.createElement('div');warning.hidden=true;warning.style.cssText='color:#e57373;border:1px solid #984444;padding:7px;white-space:pre-line';warning.setAttribute('role','alert');
+      const choices=document.createElement('div');choices.className='ds-chat-topics';
+      const form=document.createElement('form');form.className='ds-chat-form';const input=document.createElement('input');input.placeholder='Escreva para Deck...';input.maxLength=500;input.setAttribute('aria-label','Mensagem para Deck');const send=document.createElement('button');send.textContent='Enviar';send.type='submit';form.append(input,send);const backButton=document.createElement('button');backButton.textContent='Voltar ao atendimento';chat.append(warning,choices,form,backButton);
+      function refreshTopics(){choices.replaceChildren();for(const t of topics.filter(available)){const b=document.createElement('button');b.textContent=t.label;b.onclick=()=>submit(t.label,t);choices.append(b);}}
+      async function submit(text,topic){if(busy||stage!==3||!text.trim())return;input.value='';warning.hidden=true;if(!topic&&blocked(normalize(text))){warning.textContent='TRANSMISSÃO INTERROMPIDA\nC0P4S: A mensagem não foi entregue. Não faça isso novamente.';warning.hidden=false;return;}unlockDeckAudio();busy=true;send.disabled=backButton.disabled=true;try{await say(topic&&available(topic)?pick(topic.replies):answer(text));}finally{busy=false;send.disabled=backButton.disabled=false;refreshTopics();}}
+      form.onsubmit=e=>{e.preventDefault();submit(input.value);};backButton.onclick=()=>{if(busy)return;stage=1;chat.hidden=true;clearTimeout(dismissTimer);speech.hidden=true;main();scheduleSpace();};chat.addEventListener('pointerenter',refreshTopics,{once:true});refreshTopics();input.focus();
     }
 
     function main() { buttons([['Comprar', shop], ['Conversar', openConversation], ['Jogar', play], ['Despedir-se', async () => { busy = true; await say(choose('bye')); await wait(1200); speech.hidden = true; catalog.classList.remove('open'); sprite.classList.remove('up'); stage = 0; sleeping = false; taps = 0; hint.hidden = false; hint.textContent = 'Toque no vidro.'; buttons([]); busy = false; }]]); }
