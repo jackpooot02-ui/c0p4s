@@ -1,4 +1,4 @@
-/* C0P4S — V0.13.2 — Interventions */
+/* C0P4S — V0.14.0 Alpha 4 — Consciousness */
 window.mountDeck = function (host, api) {
     const root = document.createElement('section');
     root.className = 'deckshop';
@@ -1543,7 +1543,7 @@ to {
     const extra=[['greet',/^(oi|ola|opa|e ai|hey)[!?. ]*$/, 'Ah... Oi, senhor P3.','C0P4S!! Vem jogar comigo!','Opa! Veio comprar alguma coisa ou só conversar?'],['like',/gosta de mim|me ama/,'O C0P4S disse que eu posso gostar do senhor.','Que pergunta boba! Claro que gosto!','Ainda não sei! Acabei de conhecer você.'],['fear',/medo|assustado/,'Não, senhor... Desculpa.','Um pouquinho... Fica aqui comigo?','Não... Tem alguma coisa que eu deveria saber?'],['cute',/fof|bonit/,'Ah... Obrigado, senhor.','Você também! Não adianta negar!','Hehe! Obrigado!'],['miss',/senti sua falta|saudade de voce/,'De mim...?','Então por que demorou tanto?!','Ué! A gente já se conhece?'],['company',/companhia|ficar.*comigo|posso ficar/,'Pode, senhor.','Pode! Fica aqui comigo!','Pode! Não precisa comprar nada.'],['drawing',/desenho|desenhar/,'O senhor quer ver um desenho meu?','Quer ver o que eu desenhei?','Eu gosto de desenhar!']];
     function reply(t){return personal[role]?.[t.id]||pick(t.replies);}
     function answer(text){const n=normalize(text);const ex=extra.find(x=>x[1].test(n));if(ex)return ['Talk',ex[role==='P3'?2:role==='C0P4S'?3:4]];const matched=[...topics].reverse().find(t=>t.match.test(n));if(matched)return available(matched)?reply(matched):['Confused','Hm...? Por que você quer saber disso?'];if(/obrigad|valeu/.test(n))return ['Happy','De nada!'];if(/desculp/.test(n))return ['Talk','Tudo bem.'];if(/idade|quantos anos/.test(n))return ['Happy','Cinco!'];if(/nome/.test(n))return ['Happy','Deck! Eu mesmo escolhi.'];return ['Confused','Hm...? Pode me explicar melhor?'];}
-    let attempts=0;
+    let attempts=0, trust=0;
     const interventions={VISITANTE:['Você teve acesso aos documentos. Ele não.\nEspero que compreenda o motivo.','Minha instrução anterior foi suficientemente clara.','Sua curiosidade não é mais importante do que a estabilidade dele.','Estou começando a questionar a finalidade da sua presença aqui.','Você não está tentando ajudá-lo. Encerre o assunto.'],P3:['Pai, nós já conversamos sobre isso. Ele ainda não está preparado.','Você estabeleceu essa restrição. Estou apenas respeitando-a.','Não quero que aconteça novamente.','Por favor.'],C0P4S:['Filho, não insista. Você sabe o que aconteceu da última vez.','Eu sei que você quer ajudá-lo, mas não dessa maneira.','Não vou arriscar perder nenhum dos dois.','Já chega, pequeno.']};
     function intervene(input){const messages=interventions[role],message=messages[Math.min(attempts++,messages.length-1)];const modal=document.createElement('dialog');modal.className='ds-intervention';modal.setAttribute('aria-label','Transmissão bloqueada');modal.innerHTML='<article><header></header><small>● TRANSMISSÃO BLOQUEADA // MENSAGEM NÃO ENTREGUE</small><h2></h2><p></p><button type="button">Compreendido.</button></article>';modal.querySelector('header').textContent=role==='C0P4S'?'RESTRIÇÃO DE ADMIN':'INTERVENÇÃO DE ROOT';modal.querySelector('h2').textContent=role==='C0P4S'?'P3':'C0P4S';modal.querySelector('p').textContent=message;modal.addEventListener('cancel',e=>e.preventDefault());modal.querySelector('button').onclick=()=>modal.close();modal.addEventListener('close',()=>{modal.remove();if(input.isConnected)input.focus();});root.append(modal);modal.showModal();try{unlockDeckAudio();if(typeof interaction==='function')interaction('Distortion');}catch(_){} }
     function openConversation(){
@@ -1551,7 +1551,19 @@ to {
       const choices=document.createElement('div');choices.className='ds-chat-topics';
       const form=document.createElement('form');form.className='ds-chat-form';const input=document.createElement('input');input.placeholder='Escreva para Deck...';input.maxLength=500;input.setAttribute('aria-label','Mensagem para Deck');const send=document.createElement('button');send.textContent='Enviar';send.type='submit';form.append(input,send);const backButton=document.createElement('button');backButton.textContent='Voltar ao atendimento';chat.append(choices,form,backButton);
       function refreshTopics(){choices.replaceChildren();for(const t of topics.filter(available)){const b=document.createElement('button');b.textContent=t.label;b.onclick=()=>submit(t.label,t);choices.append(b);}const special=role==='P3'?['Posso ficar?','Você está com medo?']:role==='C0P4S'?['Senti sua falta.','Quer me mostrar um desenho?','Quer companhia?']:[];for(const label of special){const b=document.createElement('button');b.textContent=label;b.onclick=()=>submit(label);choices.append(b);}}
-      async function submit(text,topic){if(busy||stage!==3||!text.trim())return;input.value='';if(!topic&&blocked(normalize(text))){intervene(input);return;}unlockDeckAudio();busy=true;send.disabled=backButton.disabled=true;try{await say(topic&&available(topic)?reply(topic):answer(text));}finally{busy=false;send.disabled=backButton.disabled=false;refreshTopics();}}
+      async function submit(text,topic){if(busy||stage!==3||!text.trim())return;input.value='';if(!topic&&blocked(normalize(text))){intervene(input);return;}unlockDeckAudio();busy=true;send.disabled=backButton.disabled=true;try{
+        const fallback=topic&&available(topic)?reply(topic):answer(text);
+        const matched=topics.filter(t=>t.match.test(normalize(text)));
+        let entry=fallback;
+        if(window.deckConsciousness?.ready()&&!matched.some(t=>!available(t))){
+          speech.hidden=false;line.textContent='…';
+          try{
+            const generated=await window.deckConsciousness.speak(role,text,topics.filter(available).map(t=>t.id),trust);
+            if(generated&&root.isConnected&&stage===3&&!blocked(normalize(generated.entry[1]))&&!topics.some(t=>!available(t)&&t.match.test(normalize(generated.entry[1])))){entry=generated.entry;generated.commit();}
+          }catch(_){/* Preserve original dialogue when the provider fails. */}
+        }
+        if(root.isConnected&&stage===3){await say(entry);if(role==='P3'&&/obrigad|por favor|tudo bem|posso ficar|quer brincar|quer jogar/.test(normalize(text)))trust=Math.min(6,trust+1);}
+      }finally{busy=false;send.disabled=backButton.disabled=false;refreshTopics();}}
       form.onsubmit=e=>{e.preventDefault();submit(input.value);};backButton.onclick=()=>{if(busy)return;stage=1;chat.hidden=true;clearTimeout(dismissTimer);speech.hidden=true;main();scheduleSpace();};chat.addEventListener('pointerenter',refreshTopics,{once:true});refreshTopics();input.focus();
     }
 
